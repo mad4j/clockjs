@@ -81,7 +81,8 @@ main {
   border-radius: 16px;
   transition: background 0.2s;
 }
-.nav-item:hover .nav-indicator { background: var(--surface-high); }
+/* Touch screens keep :hover on the last tapped item, even after a swipe to another section. */
+@media (hover: hover) { .nav-item:hover .nav-indicator { background: var(--surface-high); } }
 .nav-item[aria-current] { color: var(--on-surface); }
 .nav-item[aria-current] .nav-indicator { background: var(--primary-container); color: var(--on-primary-container); }
 /* Stopwatch or timer in use: the label becomes the time and the icon stands out. */
