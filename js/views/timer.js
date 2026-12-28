@@ -8,7 +8,7 @@ const PRESETS = [1, 3, 5, 10, 15, 25, 45, 60];
 
 export function createTimerView({ timerService }) {
   const root = template(`
-    <section class="view view-center">
+    <section class="view view-center view-fit">
       <div class="card hero">
         <form class="duration" data-ref="form">
           <label><input type="number" inputmode="numeric" min="0" max="99" data-ref="hours"><span>ore</span></label>

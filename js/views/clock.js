@@ -19,7 +19,7 @@ function drawDial(dial) {
 
 export function createClockView({ settings }) {
   const root = template(`
-    <section class="view view-center view-clock">
+    <section class="view view-center view-fit">
       <div class="segmented" role="group" aria-label="Stile orologio">
         <button type="button" data-style="digital">Digitale</button>
         <button type="button" data-style="analog">Analogico</button>
