@@ -104,15 +104,14 @@ export function createSettingsView({ settings }) {
 
   const info = element('div', 'card group');
   info.append(element('h2', '', 'Informazioni'));
-  const buildDate = new Date(APP_INFO.date).toLocaleDateString('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
+  const author = element('a', 'link', APP_INFO.author);
+  author.href = `mailto:${APP_INFO.author}`;
   for (const [label, value] of [
-    ['Versione', APP_INFO.version],
-    ['Build', String(APP_INFO.build)],
-    ['Data', buildDate],
-    ['Autore', APP_INFO.author],
+    ['Versione', element('span', 'supporting', `${APP_INFO.version} (build ${APP_INFO.build})`)],
+    ['Autore', author],
   ]) {
     const row = element('div', 'row');
-    row.append(element('span', '', label), element('span', 'supporting', value));
+    row.append(element('span', '', label), value);
     info.append(row);
   }
   root.append(info);

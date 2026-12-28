@@ -193,6 +193,7 @@ main {
 }
 
 .supporting { color: var(--on-surface-variant); font-size: 0.875rem; }
+.link { color: var(--primary); font-size: 0.875rem; overflow-wrap: anywhere; }
 .empty { padding: 32px 16px; color: var(--on-surface-variant); text-align: center; list-style: none; }
 
 /* Clock */
