@@ -1,5 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* A horizontal swipe changes section, not browser history. */
+html, body { overscroll-behavior-x: none; }
 
 body {
   margin: 0;

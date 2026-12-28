@@ -11,6 +11,8 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 - Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
 - Installabile e utilizzabile offline
 
+Sugli schermi touch uno swipe verso sinistra o destra passa alla sezione successiva o precedente.
+
 Scorciatoie: `1`–`6` sezioni, `F` schermo intero, `Spazio` avvia/pausa, `L` giro, `R` azzera.
 
 ## Uso

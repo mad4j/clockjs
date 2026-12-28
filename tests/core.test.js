@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import * as dates from '../js/core/dates.js';
 import { DEFAULTS, sanitize } from '../js/core/settings.js';
 import * as stopwatch from '../js/core/stopwatch.js';
+import { swipeStep } from '../js/core/swipe.js';
 import {
   clockText, describeDay, describeDifference, formatDuration, isoDay, zoneDifference,
 } from '../js/core/time.js';
@@ -121,6 +122,15 @@ test('yearly dates count to their next occurrence', () => {
   assert.deepEqual([4209, -13440, 74].map(dates.formatDays), ['4.209', '13.440', '74']);
   const items = [{ date: '2027-06-01' }, { date: '2000-01-01', yearly: true }];
   assert.equal(dates.sortByProximity(items, '2026-12-28')[0], items[1]);
+});
+
+test('only quick, mostly horizontal drags count as swipes', () => {
+  const swipe = (x, y, time = 200) => swipeStep({ x: 0, y: 0, time: 0 }, { x, y, time });
+  assert.equal(swipe(-100, 20), 1);
+  assert.equal(swipe(100, -20), -1);
+  assert.equal(swipe(40, 0), 0);
+  assert.equal(swipe(100, 80), 0);
+  assert.equal(swipe(-100, 0, 900), 0);
 });
 
 test('service worker precaches every shipped file', () => {

@@ -6,6 +6,7 @@ import { bindWakeLock } from './services/wakeLock.js';
 import { bindTheme } from './theme.js';
 import { byRef, element, hydrateIcons } from './ui/dom.js';
 import { showSnackbar } from './ui/snackbar.js';
+import { bindSwipe } from './ui/swipe.js';
 import { createClockView } from './views/clock.js';
 import { createDatesView } from './views/dates.js';
 import { createSettingsView } from './views/settings.js';
@@ -102,6 +103,11 @@ document.addEventListener('keydown', (event) => {
   if (!action) return;
   event.preventDefault();
   action();
+});
+
+bindSwipe(refs.outlet, (step) => {
+  const route = ROUTES[ROUTES.findIndex(({ id }) => views[id] === current) + step];
+  if (route) location.hash = route.id;
 });
 
 // A running timer restored after reload needs one gesture before it can play sound.
