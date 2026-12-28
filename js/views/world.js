@@ -16,7 +16,7 @@ function dstBadge() {
   badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', 'Ora legale');
   badge.title = 'Ora legale';
-  badge.append(icon('sun'));
+  badge.append(icon('daylight'));
   return badge;
 }
 
