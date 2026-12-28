@@ -86,7 +86,7 @@ main {
 .nav-item[aria-current] .nav-indicator { background: var(--primary-container); color: var(--on-primary-container); }
 /* Stopwatch or timer in use: the label becomes the time and the icon stands out. */
 .nav-item[data-activity] .nav-label { color: var(--primary); white-space: nowrap; }
-.nav-item[data-activity] .nav-indicator { position: relative; background: var(--primary); color: var(--on-primary); }
+.nav-item[data-activity] .nav-indicator { position: relative; color: var(--primary); }
 .nav-item[data-activity="running"] .nav-indicator::after {
   content: "";
   position: absolute;
@@ -98,10 +98,9 @@ main {
   background: currentColor;
   animation: pulse 1.6s ease-in-out infinite;
 }
-.nav-item[data-activity="paused"] .nav-indicator { background: transparent; color: var(--primary); }
-.nav-item[data-activity="paused"][aria-current] .nav-indicator { background: var(--primary-container); }
+.nav-item[data-activity="paused"] .nav-indicator { box-shadow: inset 0 0 0 2px var(--primary); }
 .nav-item[data-activity="done"] .nav-label { color: var(--error); }
-.nav-item[data-activity="done"] .nav-indicator { background: var(--error); color: var(--surface); }
+.nav-item[data-activity="done"] .nav-indicator { color: var(--error); }
 @keyframes pulse { 50% { opacity: 0.2; } }
 
 @media (min-width: 720px) {
