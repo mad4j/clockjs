@@ -73,7 +73,10 @@ test('countdown counts calendar days and lists upcoming dates first', () => {
     dates.sortByProximity(items, '2026-12-28').map((item) => item.date),
     ['2026-12-28', '2027-05-01', '2026-12-01', '2025-01-01'],
   );
-  assert.equal(dates.describeDays(-1), 'giorno passato');
+  assert.deepEqual(
+    [2, 1, 0, -1, -2].map(dates.describeDays),
+    ['giorni rimanenti', 'giorno rimanente', 'È oggi', 'giorno trascorso', 'giorni trascorsi'],
+  );
 });
 
 test('countdown keeps one main date and rejects invalid entries', () => {

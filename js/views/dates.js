@@ -14,17 +14,21 @@ function countdown(item, today) {
   const elapsed = dates.elapsedDays(item, today);
   return {
     count: dates.formatDays(days),
-    unit: dates.describeDays(days, item),
+    unit: dates.describeDays(days),
     when: `${item.yearly ? 'Ogni anno · ' : ''}${longDate(target)}`,
     elapsed: elapsed ? dates.formatDays(elapsed) : '',
+    elapsedUnit: elapsed ? dates.describeDays(-elapsed) : '',
     anniversary: elapsed ? `Anniversario ${item.date.split('-').reverse().join('/')}` : '',
   };
 }
 
-function segments(className, text) {
-  const el = element('span', `segments ${className}`);
-  setSegments(el, text);
-  return el;
+/** Segment digits with their unit underneath. */
+function countBlock(className, digitsClass, text, unit) {
+  const digits = element('span', `segments ${digitsClass}`);
+  setSegments(digits, text);
+  const block = element('span', `date-count ${className}`);
+  block.append(digits, element('small', 'supporting', unit));
+  return block;
 }
 
 export function createDatesView() {
@@ -34,10 +38,9 @@ export function createDatesView() {
         <button type="button" class="icon-btn date-remove" data-ref="removeMain" title="Rimuovi"><span data-icon="close"></span></button>
         <h2 class="date-label" data-ref="label"></h2>
         <p class="date-counts">
-          <span class="date-days segments" data-ref="days"></span>
-          <span class="date-since" data-ref="since"><span class="segments" data-ref="elapsed"></span><small class="supporting">passati</small></span>
+          <span class="date-count date-since" data-ref="since"><span class="segments" data-ref="elapsed"></span><small class="supporting" data-ref="elapsedUnit"></small></span>
+          <span class="date-count"><span class="date-days segments" data-ref="days"></span><small class="supporting" data-ref="unit"></small></span>
         </p>
-        <p data-ref="unit"></p>
         <p class="date" data-ref="when"></p>
         <p class="supporting elapsed" data-ref="anniversary"></p>
       </div>
@@ -100,22 +103,14 @@ export function createDatesView() {
 
   function row(item, today) {
     const {
-      count, unit, when, elapsed, anniversary,
+      count, unit, when, elapsed, elapsedUnit, anniversary,
     } = countdown(item, today);
     const info = element('div', 'zone-info');
-    info.append(
-      element('strong', '', item.label),
-      element('span', 'supporting', when),
-      element('span', 'supporting', unit),
-    );
+    info.append(element('strong', '', item.label), element('span', 'supporting', when));
     if (anniversary) info.append(element('small', 'supporting elapsed', anniversary));
     const counts = element('div', 'row-counts');
-    counts.append(segments('zone-time', count));
-    if (elapsed) {
-      const since = element('span', 'date-since');
-      since.append(segments('', elapsed), element('small', 'supporting', 'passati'));
-      counts.append(since);
-    }
+    if (elapsed) counts.append(countBlock('date-since', '', elapsed, elapsedUnit));
+    counts.append(countBlock('', 'zone-time', count, unit));
     const actions = element('div', 'row-actions');
     actions.append(
       iconButton('star', `Metti in evidenza ${item.label}`, () => commit(dates.setMain(state, item.id))),
@@ -140,13 +135,14 @@ export function createDatesView() {
     refs.empty.hidden = Boolean(highlighted);
     if (highlighted) {
       const {
-        count, unit, when, elapsed, anniversary,
+        count, unit, when, elapsed, elapsedUnit, anniversary,
       } = countdown(highlighted, today);
       setText(refs.label, highlighted.label);
       setSegments(refs.days, count);
       setText(refs.unit, unit);
       setText(refs.when, when);
       setSegments(refs.elapsed, elapsed);
+      setText(refs.elapsedUnit, elapsedUnit);
       setText(refs.anniversary, anniversary);
       refs.since.hidden = !elapsed;
       refs.anniversary.hidden = !anniversary;

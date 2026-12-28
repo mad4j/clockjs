@@ -1,5 +1,5 @@
 // Bump VERSION whenever a precached file changes, so installed apps receive the update.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const PREFIX = 'clockjs-';
 const CACHE = PREFIX + VERSION;
 

@@ -74,11 +74,9 @@ const daysFormat = new Intl.NumberFormat(LOCALE, { useGrouping: 'always' });
 
 export const formatDays = (days) => daysFormat.format(Math.abs(days));
 
-export function describeDays(days, { yearly = false } = {}) {
+export function describeDays(days) {
   if (days === 0) return 'È oggi';
   const one = Math.abs(days) === 1;
-  const unit = one ? 'giorno' : 'giorni';
-  if (yearly) return `${unit} alla prossima ricorrenza`;
-  if (days > 0) return `${unit} ${one ? 'rimanente' : 'rimanenti'}`;
-  return `${unit} ${one ? 'passato' : 'passati'}`;
+  if (days > 0) return one ? 'giorno rimanente' : 'giorni rimanenti';
+  return one ? 'giorno trascorso' : 'giorni trascorsi';
 }
