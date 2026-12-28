@@ -1,26 +1,5 @@
 export const LOCALE = 'it-IT';
 
-const CITY_NAMES = {
-  'Europe/Rome': 'Roma',
-  'Europe/London': 'Londra',
-  'Europe/Paris': 'Parigi',
-  'Europe/Berlin': 'Berlino',
-  'Europe/Lisbon': 'Lisbona',
-  'Europe/Athens': 'Atene',
-  'Europe/Moscow': 'Mosca',
-  'Europe/Zurich': 'Zurigo',
-  'Europe/Brussels': 'Bruxelles',
-  'Europe/Warsaw': 'Varsavia',
-  'Europe/Prague': 'Praga',
-  'Europe/Stockholm': 'Stoccolma',
-  'Europe/Copenhagen': 'Copenaghen',
-  'Africa/Cairo': 'Il Cairo',
-  'Asia/Kolkata': 'Calcutta',
-  'America/Mexico_City': 'Città del Messico',
-  'America/Havana': "L'Avana",
-  'America/Sao_Paulo': 'San Paolo',
-};
-
 const partsFormatters = new Map();
 
 function partsFormatter(timeZone) {
@@ -85,6 +64,36 @@ export function zoneDifference(date, timeZone, baseZone) {
   return Math.round((asUtc(zonedParts(date, timeZone)) - asUtc(zonedParts(date, baseZone))) / 60_000);
 }
 
+const MONTH = 30 * 86_400_000;
+
+/**
+ * Whether `timeZone` is observing daylight saving time at `date`. Intl has no such flag, so it
+ * checks that the clocks were, and will again be, turned back within a year. At least three
+ * monthly samples are required, to ignore short breaks such as Morocco's during Ramadan.
+ */
+export function isDaylightSaving(date, timeZone) {
+  const offset = (instant) => zoneDifference(instant, timeZone, 'UTC');
+  const current = offset(date);
+  return [-1, 1].every((direction) => {
+    let lower = 0;
+    for (let month = 1; month <= 12 && lower < 3; month += 1) {
+      if (offset(new Date(date.getTime() + direction * month * MONTH)) < current) lower += 1;
+    }
+    return lower === 3;
+  });
+}
+
+/** Orders `{ name, zone }` entries from the most behind to the most ahead, then by name. */
+export function sortByOffset(date, entries) {
+  const offsets = new Map();
+  for (const { zone } of entries) {
+    if (!offsets.has(zone)) offsets.set(zone, zoneDifference(date, zone, 'UTC'));
+  }
+  return [...entries].sort((a, b) => (
+    offsets.get(a.zone) - offsets.get(b.zone) || a.name.localeCompare(b.name, LOCALE)
+  ));
+}
+
 export function describeDifference(minutes) {
   if (minutes === 0) return 'Stessa ora';
   const sign = minutes > 0 ? '+' : '−';
@@ -101,10 +110,6 @@ export function describeDay(date, timeZone, baseZone) {
   const delta = dayNumber(timeZone) - dayNumber(baseZone);
   if (delta === 0) return 'Oggi';
   return delta > 0 ? 'Domani' : 'Ieri';
-}
-
-export function cityName(timeZone) {
-  return CITY_NAMES[timeZone] ?? timeZone.split('/').pop().replaceAll('_', ' ');
 }
 
 export function handAngles({ hour, minute, second }) {

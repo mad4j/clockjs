@@ -1,12 +1,24 @@
+import { cityCatalogue, cityName, cityZone } from '../core/cities.js';
 import {
-  cityName, clockText, describeDay, describeDifference, zoneDifference, zonedParts,
+  clockText, describeDay, describeDifference, isDaylightSaving, sortByOffset, zoneDifference,
+  zonedParts,
 } from '../core/time.js';
 import {
   byRef, element, hydrateIcons, setSegments, setText, template,
 } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
 import { showSnackbar } from '../ui/snackbar.js';
 
 const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+function dstBadge() {
+  const badge = element('span', 'dst');
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', 'Ora legale');
+  badge.title = 'Ora legale';
+  badge.append(icon('sun'));
+  return badge;
+}
 
 export function createWorldView({ settings }) {
   const root = template(`
@@ -24,9 +36,11 @@ export function createWorldView({ settings }) {
       </dialog>
     </section>`);
   const refs = byRef(root);
-  const allZones = Intl.supportedValuesOf?.('timeZone') ?? [];
+  const catalogue = cityCatalogue(Intl.supportedValuesOf?.('timeZone'));
+  let available = [];
   let rows = [];
   let renderedKey;
+  let renderedOrder;
   let timeout;
 
   function buildList() {
@@ -34,11 +48,17 @@ export function createWorldView({ settings }) {
     const key = zones.join();
     if (key === renderedKey) return;
     renderedKey = key;
-    rows = zones.map((zone) => {
+    renderedOrder = undefined;
+    rows = zones.map((id) => {
+      const name = cityName(id);
+      const zone = cityZone(id);
       const item = element('li', 'card zone');
       const info = element('div', 'zone-info');
       const meta = element('span', 'supporting');
-      info.append(element('strong', '', cityName(zone)), meta);
+      const offset = element('span');
+      const dst = dstBadge();
+      meta.append(offset, dst);
+      info.append(element('strong', '', name), meta);
       const time = element('span', 'zone-time');
       const digits = element('span', 'segments');
       const period = element('span', 'period');
@@ -46,28 +66,31 @@ export function createWorldView({ settings }) {
       const remove = element('button', 'icon-btn');
       remove.type = 'button';
       remove.dataset.icon = 'close';
-      remove.setAttribute('aria-label', `Rimuovi ${cityName(zone)}`);
-      remove.addEventListener('click', () => removeZone(zone));
+      remove.setAttribute('aria-label', `Rimuovi ${name}`);
+      remove.addEventListener('click', () => removeCity(id));
       const actions = element('div');
       actions.append(remove);
       hydrateIcons(actions);
       item.append(info, time, actions);
-      return { zone, item, meta, digits, period };
+      return { id, name, zone, item, offset, dst, digits, period };
     });
-    refs.list.replaceChildren(...rows.map((row) => row.item));
     refs.empty.hidden = rows.length > 0;
   }
 
-  function removeZone(zone) {
-    const index = settings.get().zones.indexOf(zone);
-    settings.set({ zones: settings.get().zones.filter((z) => z !== zone) });
-    showSnackbar(`${cityName(zone)} rimossa`, {
+  // Offsets change with daylight saving time, so the order is checked at every render.
+  function orderList(now) {
+    const sorted = sortByOffset(now, rows);
+    const order = sorted.map((row) => row.id).join();
+    if (order === renderedOrder) return;
+    renderedOrder = order;
+    refs.list.replaceChildren(...sorted.map((row) => row.item));
+  }
+
+  function removeCity(id) {
+    settings.set({ zones: settings.get().zones.filter((other) => other !== id) });
+    showSnackbar(`${cityName(id)} rimossa`, {
       action: 'Annulla',
-      onAction: () => {
-        const zones = [...settings.get().zones];
-        zones.splice(index, 0, zone);
-        settings.set({ zones });
-      },
+      onAction: () => settings.set({ zones: [...settings.get().zones, id] }),
     });
   }
 
@@ -75,40 +98,55 @@ export function createWorldView({ settings }) {
     buildList();
     const now = new Date();
     const { hour12 } = settings.get();
-    for (const { zone, meta, digits, period } of rows) {
+    orderList(now);
+    for (const { zone, offset, dst, digits, period } of rows) {
       const text = clockText(zonedParts(now, zone), { hour12 });
       setSegments(digits, `${text.hours}:${text.minutes}`);
       setText(period, text.period);
-      setText(meta, `${describeDay(now, zone)} · ${describeDifference(zoneDifference(now, zone))}`);
+      setText(offset, `${describeDay(now, zone)} · ${describeDifference(zoneDifference(now, zone))}`);
+      dst.hidden = !isDaylightSaving(now, zone);
     }
   }
 
-  function renderOptions() {
-    const query = normalize(refs.query.value.trim());
+  // Built once per opening of the dialog: typing only filters these items.
+  function buildOptions() {
+    const now = new Date();
     const selected = new Set(settings.get().zones);
-    const matches = allZones
-      .filter((zone) => !selected.has(zone))
-      .filter((zone) => normalize(`${cityName(zone)} ${zone.replaceAll('_', ' ')}`).includes(query))
-      .slice(0, 50);
-    refs.options.replaceChildren(...matches.map((zone) => {
+    const daylight = new Map();
+    const cities = sortByOffset(now, catalogue.filter((city) => !selected.has(city.id)));
+    available = cities.map(({ id, name, zone }) => {
+      if (!daylight.has(zone)) daylight.set(zone, isDaylightSaving(now, zone));
+      const zoneLabel = zone.replaceAll('_', ' ');
       const button = element('button', 'option');
       button.type = 'button';
-      button.append(element('strong', '', cityName(zone)), element('span', 'supporting', zone.replaceAll('_', ' ')));
+      const meta = element('span', 'supporting');
+      meta.append(describeDifference(zoneDifference(now, zone)));
+      if (daylight.get(zone)) meta.append(dstBadge());
+      meta.append(` · ${zoneLabel}`);
+      button.append(element('strong', '', name), meta);
       button.addEventListener('click', () => {
-        settings.set({ zones: [...settings.get().zones, zone] });
+        settings.set({ zones: [...settings.get().zones, id] });
         refs.dialog.close();
       });
       const item = element('li');
       item.append(button);
-      return item;
-    }));
+      return { item, search: normalize(`${name} ${zoneLabel}`) };
+    });
+  }
+
+  function renderOptions() {
+    const query = normalize(refs.query.value.trim());
+    const matches = available.filter((option) => option.search.includes(query));
+    refs.options.replaceChildren(...matches.map((option) => option.item));
     if (!matches.length) refs.options.append(element('li', 'empty', 'Nessun risultato'));
   }
 
   refs.add.addEventListener('click', () => {
     refs.query.value = '';
+    buildOptions();
     renderOptions();
     refs.dialog.showModal();
+    refs.options.scrollTop = 0;
     refs.query.focus();
   });
   refs.cancel.addEventListener('click', () => refs.dialog.close());

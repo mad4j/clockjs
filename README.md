@@ -4,7 +4,7 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 ## Funzioni
 
 - **Orologio** digitale o analogico, formato 12/24 ore, secondi e data opzionali
-- **Ora nel mondo** con ricerca dei fusi orari
+- **Ora nel mondo** con capitali e principali città (ricerca per nome o fuso orario), ordinate per differenza di orario; un sole accanto all'offset indica l'ora legale
 - **Cronometro** con giri (migliore e peggiore evidenziati)
 - **Timer** con durate rapide, avviso sonoro e notifiche
 - Cronometro e timer in uso sempre in vista: icona evidenziata e tempo nella barra di navigazione, tempo nel titolo della finestra, badge sull'icona dell'app installata (dove supportato) e, su Android con le notifiche attive, notifica silenziosa quando l'app è in secondo piano

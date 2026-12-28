@@ -4,12 +4,16 @@ import { test } from 'node:test';
 
 import * as activity from '../js/core/activity.js';
 import { APP_INFO } from '../js/core/appInfo.js';
+import {
+  CITIES, cityCatalogue, cityName, cityZone,
+} from '../js/core/cities.js';
 import * as dates from '../js/core/dates.js';
-import { DEFAULTS, sanitize } from '../js/core/settings.js';
+import { DEFAULTS, isTimeZone, sanitize } from '../js/core/settings.js';
 import * as stopwatch from '../js/core/stopwatch.js';
 import { swipeStep } from '../js/core/swipe.js';
 import {
-  clockText, describeDay, describeDifference, formatDuration, isoDay, zoneDifference,
+  clockText, describeDay, describeDifference, formatDuration, isDaylightSaving, isoDay, sortByOffset,
+  zoneDifference,
 } from '../js/core/time.js';
 import * as timer from '../js/core/timer.js';
 
@@ -28,6 +32,37 @@ test('zone difference follows DST and half-hour offsets, and detects day changes
   assert.equal(describeDifference(-210), '−3 h 30 min');
   assert.equal(describeDay(winter, 'Asia/Tokyo', 'Europe/London'), 'Domani');
   assert.equal(describeDay(winter, 'Europe/London', 'Asia/Tokyo'), 'Ieri');
+});
+
+test('daylight saving time is detected in both hemispheres', () => {
+  const dst = (date, zone) => isDaylightSaving(new Date(date), zone);
+  assert.equal(dst('2026-07-15T12:00:00Z', 'Europe/Rome'), true);
+  assert.equal(dst('2026-01-15T12:00:00Z', 'Europe/Rome'), false);
+  assert.equal(dst('2026-01-15T12:00:00Z', 'Australia/Sydney'), true);
+  assert.equal(dst('2026-07-15T12:00:00Z', 'Asia/Tokyo'), false);
+  // +1 all year except during Ramadan: not a summer time.
+  assert.equal(dst('2026-07-15T12:00:00Z', 'Africa/Casablanca'), false);
+  // Turned back for the last time in 2022: daylight time before, not after.
+  assert.equal(dst('2022-07-15T12:00:00Z', 'America/Mexico_City'), true);
+  assert.equal(dst('2023-07-15T12:00:00Z', 'America/Mexico_City'), false);
+});
+
+test('city catalogue has valid unique entries, sorted by time difference', () => {
+  assert.equal(new Set(CITIES.map((city) => city.id)).size, CITIES.length);
+  assert.equal(new Set(CITIES.map((city) => city.name)).size, CITIES.length);
+  for (const { zone } of CITIES) assert.ok(isTimeZone(zone), zone);
+  const ids = ['Asia/Tokyo', 'Europe/Rome#Milano', 'America/New_York#Washington', 'Europe/Rome'];
+  const entries = ids.map((id) => ({ id, name: cityName(id), zone: cityZone(id) }));
+  assert.deepEqual(
+    sortByOffset(new Date('2026-01-15T12:00:00Z'), entries).map((city) => city.name),
+    ['Washington', 'Milano', 'Roma', 'Tokyo'],
+  );
+});
+
+test('saved cities accept catalogue ids and legacy time zones', () => {
+  const saved = ['Asia/Calcutta', 'Asia/Kolkata', 'Europe/Rome#Milano', 'Europe/Rome#Nowhere'];
+  assert.deepEqual(sanitize({ zones: saved }).zones, ['Asia/Kolkata', 'Europe/Rome#Milano']);
+  assert.ok(!cityCatalogue(['Asia/Calcutta', 'Europe/Kyiv']).some((city) => city.id.startsWith('Asia/Calcutta')));
 });
 
 test('durations: countdowns round up, stopwatch truncates', () => {

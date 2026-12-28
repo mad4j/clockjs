@@ -1,3 +1,4 @@
+import { canonicalId, isCityId } from './cities.js';
 import { read, write } from './storage.js';
 
 export const ACCENTS = {
@@ -44,7 +45,10 @@ export function sanitize(raw) {
   for (const [key, fallback] of Object.entries(DEFAULTS)) {
     const value = raw?.[key];
     if (key === 'zones') {
-      result.zones = Array.isArray(value) ? [...new Set(value.filter(isTimeZone))] : [...fallback];
+      // City ids: a time zone, or 'zone#name' for the other cities of the catalogue.
+      result.zones = Array.isArray(value)
+        ? [...new Set(value.filter((id) => isCityId(id) || isTimeZone(id)).map(canonicalId))]
+        : [...fallback];
     } else if (CHOICES[key]) {
       result[key] = CHOICES[key].includes(value) ? value : fallback;
     } else {
