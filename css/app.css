@@ -315,8 +315,10 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
 .ring circle { fill: none; stroke-width: 8; }
 .ring-track { stroke: var(--surface-high); }
 .ring-value { stroke: var(--primary); stroke-linecap: round; }
-.ring-label { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; }
-.ring-time { font-size: 14cqi; white-space: nowrap; }
+/* Equal outer rows keep the digits centred whether or not the status text below is shown. */
+.ring-label { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 4px; }
+.ring-time { grid-row: 2; font-size: 14cqi; white-space: nowrap; }
+.ring-label .supporting { grid-row: 3; align-self: start; }
 .ring.done .ring-label, .ring.done .supporting { color: var(--error); }
 .ring.done .ring-value { stroke: transparent; }
 
