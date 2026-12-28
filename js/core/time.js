@@ -60,6 +60,12 @@ export function clockText({ hour, minute, second }, { hour12 = false } = {}) {
   };
 }
 
+/** Calendar day of `date` in `timeZone` (local zone when omitted), as 'YYYY-MM-DD'. */
+export function isoDay(date, timeZone) {
+  const { year, month, day } = zonedParts(date, timeZone);
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
 export function formatDate(date, timeZone) {
   return new Intl.DateTimeFormat(LOCALE, {
     timeZone,

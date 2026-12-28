@@ -1,5 +1,5 @@
 // Bump VERSION whenever a precached file changes, so installed apps receive the update.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const PREFIX = 'clockjs-';
 const CACHE = PREFIX + VERSION;
 
@@ -14,6 +14,7 @@ const ASSETS = [
   'js/main.js',
   'js/theme.js',
   'js/theme-boot.js',
+  'js/core/dates.js',
   'js/core/settings.js',
   'js/core/stopwatch.js',
   'js/core/storage.js',
@@ -28,6 +29,7 @@ const ASSETS = [
   'js/ui/icons.js',
   'js/ui/snackbar.js',
   'js/views/clock.js',
+  'js/views/dates.js',
   'js/views/settings.js',
   'js/views/stopwatch.js',
   'js/views/timer.js',

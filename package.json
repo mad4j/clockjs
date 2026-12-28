@@ -2,7 +2,7 @@
   "name": "clockjs",
   "version": "2.0.0",
   "private": true,
-  "description": "PWA orologio, fusi orari, cronometro e timer",
+  "description": "PWA orologio, fusi orari, cronometro, timer e countdown",
   "license": "GPL-3.0",
   "type": "module",
   "scripts": {

@@ -57,7 +57,7 @@ main {
   inset: auto 0 0;
   display: flex;
   justify-content: space-around;
-  padding: 12px 4px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   background: var(--surface-container);
 }
 .nav-item {
@@ -68,7 +68,8 @@ main {
   min-width: 0;
   color: var(--on-surface-variant);
   text-decoration: none;
-  font-size: 0.75rem;
+  /* Shrinks on narrow phones so that the longest label fits its column. */
+  font-size: clamp(0.5625rem, 2.8vw, 0.75rem);
   font-weight: 500;
 }
 .nav-indicator {
@@ -321,6 +322,25 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
 .ring-label .supporting { grid-row: 3; align-self: start; }
 .ring.done .ring-label, .ring.done .supporting { color: var(--error); }
 .ring.done .ring-value { stroke: transparent; }
+
+/* Countdown */
+.date-hero { gap: 8px; }
+.date-label { max-width: 100%; overflow-wrap: anywhere; font-size: 1.5rem; font-weight: 500; }
+.date-days { font-size: clamp(3.5rem, 22cqi, 9rem); line-height: 1.2; }
+.row-actions { display: flex; }
+.dialog-form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: grid; gap: 6px; color: var(--on-surface-variant); font-size: 0.875rem; }
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-s);
+  background: var(--surface-high);
+  color: var(--on-surface);
+  font-size: 1rem;
+}
 
 /* Settings */
 .group { padding: 8px 20px; }

@@ -97,7 +97,7 @@ export function createSettingsView({ settings }) {
   const about = element('div', 'card group');
   about.append(
     element('h2', '', 'Scorciatoie da tastiera'),
-    element('p', 'supporting', '1–5 cambia sezione · F schermo intero · Spazio avvia/pausa · L giro · R azzera'),
+    element('p', 'supporting', '1–6 cambia sezione · F schermo intero · Spazio avvia/pausa · L giro · R azzera'),
   );
   root.append(about);
 

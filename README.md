@@ -7,10 +7,11 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 - **Ora nel mondo** con ricerca dei fusi orari
 - **Cronometro** con giri (migliore e peggiore evidenziati)
 - **Timer** con durate rapide, avviso sonoro e notifiche
+- **Countdown** a date specifiche (giorni rimanenti o passati), con descrizione e una data in evidenza
 - Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
 - Installabile e utilizzabile offline
 
-Scorciatoie: `1`–`5` sezioni, `F` schermo intero, `Spazio` avvia/pausa, `L` giro, `R` azzera.
+Scorciatoie: `1`–`6` sezioni, `F` schermo intero, `Spazio` avvia/pausa, `L` giro, `R` azzera.
 
 ## Uso
 
@@ -40,7 +41,7 @@ tests/          test con node:test
 
 ## Crediti
 
-Le cifre dei tempi (orologio digitale, ora nel mondo, cronometro, timer) usano il font a 7 segmenti [DSEG](https://github.com/keshikan/DSEG) di keshikan, licenza SIL OFL 1.1 (`fonts/DSEG-LICENSE.txt`).
+Le cifre dei tempi (orologio digitale, ora nel mondo, cronometro, timer, countdown) usano il font a 7 segmenti [DSEG](https://github.com/keshikan/DSEG) di keshikan, licenza SIL OFL 1.1 (`fonts/DSEG-LICENSE.txt`).
 
 ## Limiti
 

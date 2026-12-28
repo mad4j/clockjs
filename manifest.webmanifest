@@ -1,7 +1,7 @@
 {
   "name": "ClockJS",
   "short_name": "ClockJS",
-  "description": "Orologio, fusi orari, cronometro e timer, utilizzabile anche offline.",
+  "description": "Orologio, fusi orari, cronometro, timer e countdown, utilizzabile anche offline.",
   "lang": "it",
   "id": "./",
   "start_url": "./",

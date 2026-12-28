@@ -1,0 +1,144 @@
+import * as dates from '../core/dates.js';
+import { read, write } from '../core/storage.js';
+import { formatDate, isoDay } from '../core/time.js';
+import {
+  byRef, element, hydrateIcons, setText, template,
+} from '../ui/dom.js';
+import { showSnackbar } from '../ui/snackbar.js';
+
+const longDate = (date) => formatDate(new Date(date), 'UTC');
+
+export function createDatesView() {
+  const root = template(`
+    <section class="view">
+      <div class="card hero date-hero" data-ref="hero">
+        <h2 class="date-label" data-ref="label"></h2>
+        <p class="date-days segments" data-ref="days"></p>
+        <p data-ref="unit"></p>
+        <p class="date" data-ref="when"></p>
+        <button type="button" class="btn btn-tonal" data-ref="removeMain"><span data-icon="close"></span>Rimuovi</button>
+      </div>
+      <ul class="zone-list" data-ref="list"></ul>
+      <p class="empty" data-ref="empty">Nessuna data. Aggiungine una per contare i giorni.</p>
+      <button type="button" class="fab" data-ref="add"><span data-icon="add"></span>Aggiungi data</button>
+      <dialog class="dialog" data-ref="dialog" aria-labelledby="date-dialog-title">
+        <h2 id="date-dialog-title">Aggiungi data</h2>
+        <form class="dialog-form" data-ref="form">
+          <label class="field">Descrizione
+            <input type="text" name="label" maxlength="60" pattern=".*\\S.*" required autocomplete="off">
+          </label>
+          <label class="field">Data
+            <input type="date" name="date" min="1000-01-01" max="9999-12-31" required>
+          </label>
+          <div class="dialog-actions">
+            <button type="button" class="btn btn-text" data-ref="cancel">Annulla</button>
+            <button class="btn btn-filled">Aggiungi</button>
+          </div>
+        </form>
+      </dialog>
+    </section>`);
+  const refs = byRef(root);
+  let state = dates.restoreDates(read('dates'));
+  let renderedKey;
+  let interval;
+
+  function commit(next) {
+    state = next;
+    write('dates', state);
+    render();
+  }
+
+  function remove(item) {
+    const index = state.items.indexOf(item);
+    const wasMain = state.mainId === item.id;
+    commit(dates.removeDate(state, item.id));
+    showSnackbar(`${item.label} rimossa`, {
+      action: 'Annulla',
+      onAction: () => {
+        const items = [...state.items];
+        items.splice(index, 0, item);
+        commit(dates.restoreDates({ items, mainId: wasMain ? item.id : state.mainId }));
+      },
+    });
+  }
+
+  function iconButton(iconName, label, onClick) {
+    const button = element('button', 'icon-btn');
+    button.type = 'button';
+    button.dataset.icon = iconName;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  function row(item, today) {
+    const days = dates.daysBetween(today, item.date);
+    const info = element('div', 'zone-info');
+    info.append(
+      element('strong', '', item.label),
+      element('span', 'supporting', longDate(item.date)),
+      element('span', 'supporting', dates.describeDays(days)),
+    );
+    const actions = element('div', 'row-actions');
+    actions.append(
+      iconButton('star', `Metti in evidenza ${item.label}`, () => commit(dates.setMain(state, item.id))),
+      iconButton('close', `Rimuovi ${item.label}`, () => remove(item)),
+    );
+    hydrateIcons(actions);
+    const li = element('li', 'card zone');
+    li.append(info, element('span', 'zone-time segments', String(Math.abs(days))), actions);
+    return li;
+  }
+
+  const main = () => state.items.find((item) => item.id === state.mainId);
+
+  // Cheap to call every second: the DOM is rebuilt only when the data or the day changes.
+  function render() {
+    const today = isoDay(new Date());
+    const key = JSON.stringify([today, state]);
+    if (key === renderedKey) return;
+    renderedKey = key;
+    const highlighted = main();
+    refs.hero.hidden = !highlighted;
+    refs.empty.hidden = Boolean(highlighted);
+    if (highlighted) {
+      const days = dates.daysBetween(today, highlighted.date);
+      setText(refs.label, highlighted.label);
+      setText(refs.days, String(Math.abs(days)));
+      setText(refs.unit, dates.describeDays(days));
+      setText(refs.when, longDate(highlighted.date));
+    }
+    const others = state.items.filter((item) => item !== highlighted);
+    refs.list.replaceChildren(...dates.sortByProximity(others, today).map((item) => row(item, today)));
+  }
+
+  refs.removeMain.addEventListener('click', () => remove(main()));
+  refs.add.addEventListener('click', () => {
+    refs.form.reset();
+    refs.dialog.showModal();
+  });
+  refs.cancel.addEventListener('click', () => refs.dialog.close());
+  refs.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { label, date } = Object.fromEntries(new FormData(refs.form));
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    commit(dates.addDate(state, { id, label, date }));
+    refs.dialog.close();
+  });
+
+  return {
+    title: 'Countdown',
+    root,
+    show() {
+      render();
+      clearInterval(interval);
+      interval = setInterval(render, 1000);
+    },
+    hide() {
+      clearInterval(interval);
+      refs.dialog.close();
+    },
+    refresh: render,
+  };
+}

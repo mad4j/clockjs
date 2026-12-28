@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { test } from 'node:test';
 
+import * as dates from '../js/core/dates.js';
 import { DEFAULTS, sanitize } from '../js/core/settings.js';
 import * as stopwatch from '../js/core/stopwatch.js';
 import {
-  clockText, describeDay, describeDifference, formatDuration, zoneDifference,
+  clockText, describeDay, describeDifference, formatDuration, isoDay, zoneDifference,
 } from '../js/core/time.js';
 import * as timer from '../js/core/timer.js';
 
@@ -61,6 +62,29 @@ test('corrupted persisted data falls back to safe values', () => {
   );
   assert.equal(timer.restoreTimer({ status: 'running' }).status, 'idle');
   assert.deepEqual(stopwatch.restoreStopwatch({ laps: 'x' }), stopwatch.initialStopwatch());
+});
+
+test('countdown counts calendar days and lists upcoming dates first', () => {
+  assert.equal(isoDay(new Date('2026-03-28T23:30:00Z'), 'Europe/Rome'), '2026-03-29');
+  assert.equal(dates.daysBetween('2028-02-28', '2028-03-01'), 2);
+  assert.equal(dates.daysBetween('2026-03-30', '2026-03-28'), -2);
+  const items = ['2025-01-01', '2027-05-01', '2026-12-01', '2026-12-28'].map((date) => ({ date }));
+  assert.deepEqual(
+    dates.sortByProximity(items, '2026-12-28').map((item) => item.date),
+    ['2026-12-28', '2027-05-01', '2026-12-01', '2025-01-01'],
+  );
+  assert.equal(dates.describeDays(-1), 'giorno passato');
+});
+
+test('countdown keeps one main date and rejects invalid entries', () => {
+  let state = dates.addDate(dates.initialDates(), { id: 'a', label: ' Ferie ', date: '2027-08-01' });
+  state = dates.addDate(state, { id: 'b', label: 'Esame', date: '2027-01-15' });
+  assert.deepEqual([state.mainId, state.items[0].label], ['a', 'Ferie']);
+  assert.equal(dates.addDate(state, { id: 'c', label: 'X', date: '2027-02-30' }), state);
+  assert.equal(dates.addDate(state, { id: 'c', label: '  ', date: '2027-02-01' }), state);
+  state = dates.setMain(state, 'b');
+  assert.equal(dates.removeDate(state, 'b').mainId, 'a');
+  assert.deepEqual(dates.restoreDates({ items: 'x', mainId: 'a' }), dates.initialDates());
 });
 
 test('service worker precaches every shipped file', () => {

@@ -7,6 +7,7 @@ import { bindTheme } from './theme.js';
 import { byRef, element, hydrateIcons } from './ui/dom.js';
 import { showSnackbar } from './ui/snackbar.js';
 import { createClockView } from './views/clock.js';
+import { createDatesView } from './views/dates.js';
 import { createSettingsView } from './views/settings.js';
 import { createStopwatchView } from './views/stopwatch.js';
 import { createTimerView } from './views/timer.js';
@@ -17,6 +18,7 @@ const ROUTES = [
   { id: 'world', label: 'Mondo', icon: 'globe' },
   { id: 'stopwatch', label: 'Cronometro', icon: 'stopwatch' },
   { id: 'timer', label: 'Timer', icon: 'timer' },
+  { id: 'dates', label: 'Date', icon: 'calendar' },
   { id: 'settings', label: 'Opzioni', icon: 'settings' },
 ];
 
@@ -41,6 +43,7 @@ const views = {
   world: createWorldView(context),
   stopwatch: createStopwatchView(context),
   timer: createTimerView(context),
+  dates: createDatesView(),
   settings: createSettingsView(context),
 };
 
