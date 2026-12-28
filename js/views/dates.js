@@ -2,7 +2,7 @@ import * as dates from '../core/dates.js';
 import { read, write } from '../core/storage.js';
 import { formatDate, isoDay } from '../core/time.js';
 import {
-  byRef, element, hydrateIcons, setText, template,
+  byRef, element, hydrateIcons, setSegments, setText, template,
 } from '../ui/dom.js';
 import { showSnackbar } from '../ui/snackbar.js';
 
@@ -11,12 +11,20 @@ const longDate = (date) => formatDate(new Date(date), 'UTC');
 function countdown(item, today) {
   const target = dates.targetDate(item, today);
   const days = dates.daysBetween(today, target);
+  const elapsed = dates.elapsedDays(item, today);
   return {
-    count: String(Math.abs(days)),
+    count: dates.formatDays(days),
     unit: dates.describeDays(days, item),
     when: `${item.yearly ? 'Ogni anno · ' : ''}${longDate(target)}`,
-    elapsed: dates.describeElapsed(item, today),
+    elapsed: elapsed ? dates.formatDays(elapsed) : '',
+    anniversary: elapsed ? `Anniversario ${item.date.split('-').reverse().join('/')}` : '',
   };
+}
+
+function segments(className, text) {
+  const el = element('span', `segments ${className}`);
+  setSegments(el, text);
+  return el;
 }
 
 export function createDatesView() {
@@ -25,10 +33,13 @@ export function createDatesView() {
       <div class="card hero date-hero" data-ref="hero">
         <button type="button" class="icon-btn date-remove" data-ref="removeMain" title="Rimuovi"><span data-icon="close"></span></button>
         <h2 class="date-label" data-ref="label"></h2>
-        <p class="date-days segments" data-ref="days"></p>
+        <p class="date-counts">
+          <span class="date-days segments" data-ref="days"></span>
+          <span class="date-since" data-ref="since"><span class="segments" data-ref="elapsed"></span><small class="supporting">passati</small></span>
+        </p>
         <p data-ref="unit"></p>
         <p class="date" data-ref="when"></p>
-        <p class="supporting" data-ref="elapsed"></p>
+        <p class="supporting elapsed" data-ref="anniversary"></p>
       </div>
       <ul class="zone-list" data-ref="list"></ul>
       <p class="empty" data-ref="empty">Nessuna data. Aggiungine una per contare i giorni.</p>
@@ -89,7 +100,7 @@ export function createDatesView() {
 
   function row(item, today) {
     const {
-      count, unit, when, elapsed,
+      count, unit, when, elapsed, anniversary,
     } = countdown(item, today);
     const info = element('div', 'zone-info');
     info.append(
@@ -97,7 +108,14 @@ export function createDatesView() {
       element('span', 'supporting', when),
       element('span', 'supporting', unit),
     );
-    if (elapsed) info.append(element('small', 'supporting elapsed', elapsed));
+    if (anniversary) info.append(element('small', 'supporting elapsed', anniversary));
+    const counts = element('div', 'row-counts');
+    counts.append(segments('zone-time', count));
+    if (elapsed) {
+      const since = element('span', 'date-since');
+      since.append(segments('', elapsed), element('small', 'supporting', 'passati'));
+      counts.append(since);
+    }
     const actions = element('div', 'row-actions');
     actions.append(
       iconButton('star', `Metti in evidenza ${item.label}`, () => commit(dates.setMain(state, item.id))),
@@ -105,7 +123,7 @@ export function createDatesView() {
     );
     hydrateIcons(actions);
     const li = element('li', 'card zone');
-    li.append(info, element('span', 'zone-time segments', count), actions);
+    li.append(info, counts, actions);
     return li;
   }
 
@@ -122,14 +140,16 @@ export function createDatesView() {
     refs.empty.hidden = Boolean(highlighted);
     if (highlighted) {
       const {
-        count, unit, when, elapsed,
+        count, unit, when, elapsed, anniversary,
       } = countdown(highlighted, today);
       setText(refs.label, highlighted.label);
-      setText(refs.days, count);
+      setSegments(refs.days, count);
       setText(refs.unit, unit);
       setText(refs.when, when);
-      setText(refs.elapsed, elapsed);
-      refs.elapsed.hidden = !elapsed;
+      setSegments(refs.elapsed, elapsed);
+      setText(refs.anniversary, anniversary);
+      refs.since.hidden = !elapsed;
+      refs.anniversary.hidden = !anniversary;
       refs.removeMain.setAttribute('aria-label', `Rimuovi ${highlighted.label}`);
     }
     const others = state.items.filter((item) => item !== highlighted);

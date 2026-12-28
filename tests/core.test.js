@@ -94,9 +94,10 @@ test('yearly dates count to their next occurrence', () => {
   assert.equal(next('2030-03-12', '2026-12-28'), '2027-03-12');
   assert.equal(next('2024-02-29', '2027-01-01'), '2027-02-28');
   assert.equal(next('2024-02-29', '2027-03-01'), '2028-02-29');
-  const elapsed = (date) => dates.describeElapsed({ date, yearly: true }, '2026-12-28');
-  assert.equal(elapsed('2025-12-28'), 'Anniversario 28/12/2025 · 365 giorni passati');
-  assert.equal(elapsed('2030-03-12'), '');
+  const elapsed = (date) => dates.elapsedDays({ date, yearly: true }, '2026-12-28');
+  assert.equal(elapsed('2025-12-28'), 365);
+  assert.equal(elapsed('2030-03-12'), 0);
+  assert.deepEqual([4209, -13440, 74].map(dates.formatDays), ['4.209', '13.440', '74']);
   const items = [{ date: '2027-06-01' }, { date: '2000-01-01', yearly: true }];
   assert.equal(dates.sortByProximity(items, '2026-12-28')[0], items[1]);
 });

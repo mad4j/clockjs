@@ -330,9 +330,17 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
 .date-label { max-width: 100%; padding: 0 40px; overflow-wrap: anywhere; font-size: 1.5rem; font-weight: 500; }
 .elapsed { font-size: 0.75rem; }
 .date-days { font-size: clamp(3.5rem, 22cqi, 9rem); line-height: 1.2; }
+.date-counts { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 24px; max-width: 100%; }
+.date-since { display: grid; justify-items: center; font-size: 0.875rem; }
+.date-since .segments { font-size: 1.25rem; white-space: nowrap; }
+.date-counts .date-since .segments { font-size: clamp(1.5rem, 8cqi, 3rem); }
+.row-counts { display: flex; align-items: baseline; gap: 12px; }
 .row-actions { display: flex; }
-/* Narrow phones: stack the row buttons to leave room for the text. */
-@media (max-width: 479px) { .row-actions { flex-direction: column; } }
+/* Narrow phones: stack the counts and the row buttons to leave room for the text. */
+@media (max-width: 479px) {
+  .row-counts { flex-direction: column; align-items: flex-end; gap: 8px; }
+  .row-actions { flex-direction: column; }
+}
 .dialog-form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: grid; gap: 6px; color: var(--on-surface-variant); font-size: 0.875rem; }
 .field input {

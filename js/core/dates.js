@@ -1,6 +1,8 @@
 // Immutable list of labelled calendar dates ('YYYY-MM-DD'); `mainId` is the highlighted one.
 // A `yearly` date recurs on the same month and day; its year only matters for the days elapsed.
 
+import { LOCALE } from './time.js';
+
 export const initialDates = () => ({ items: [], mainId: null });
 
 function isDate(value) {
@@ -62,13 +64,15 @@ export function sortByProximity(items, today) {
   });
 }
 
-/** Days elapsed since the original day of a yearly date; empty if it has not passed yet. */
-export function describeElapsed({ date, yearly }, today) {
-  const days = daysBetween(date, today);
-  if (!yearly || days <= 0) return '';
-  const since = date.split('-').reverse().join('/');
-  return `Anniversario ${since} · ${days} ${days === 1 ? 'giorno passato' : 'giorni passati'}`;
+/** Days elapsed since the original day of a yearly date; 0 if not yearly or not yet passed. */
+export function elapsedDays({ date, yearly }, today) {
+  return yearly ? Math.max(0, daysBetween(date, today)) : 0;
 }
+
+// Italian locale omits the separator in four-digit numbers unless forced.
+const daysFormat = new Intl.NumberFormat(LOCALE, { useGrouping: 'always' });
+
+export const formatDays = (days) => daysFormat.format(Math.abs(days));
 
 export function describeDays(days, { yearly = false } = {}) {
   if (days === 0) return 'È oggi';

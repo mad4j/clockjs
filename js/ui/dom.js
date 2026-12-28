@@ -24,11 +24,11 @@ export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
-/** Like setText, but wraps ':' and ',' so CSS can draw them as square segments. */
+/** Like setText, but wraps ':', ',' and '.' so CSS can draw them as square segments. */
 export function setSegments(el, text) {
   if (el.textContent === text) return;
-  const classes = { ':': 'colon', ',': 'comma' };
-  el.replaceChildren(...text.split(/([:,])/).map((part) => (
+  const classes = { ':': 'colon', ',': 'comma', '.': 'comma' };
+  el.replaceChildren(...text.split(/([:,.])/).map((part) => (
     classes[part] ? element('span', classes[part], part) : part
   )));
 }
