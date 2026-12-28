@@ -98,7 +98,7 @@ main {
   background: currentColor;
   animation: pulse 1.6s ease-in-out infinite;
 }
-.nav-item[data-activity="paused"] .nav-indicator { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.nav-item[data-activity="paused"] .nav-indicator { background: transparent; color: var(--primary); }
 .nav-item[data-activity="paused"][aria-current] .nav-indicator { background: var(--primary-container); }
 .nav-item[data-activity="done"] .nav-label { color: var(--error); }
 .nav-item[data-activity="done"] .nav-indicator { background: var(--error); color: var(--surface); }
