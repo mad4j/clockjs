@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { test } from 'node:test';
 
+import * as activity from '../js/core/activity.js';
 import { APP_INFO } from '../js/core/appInfo.js';
 import * as dates from '../js/core/dates.js';
 import { DEFAULTS, sanitize } from '../js/core/settings.js';
@@ -54,6 +55,27 @@ test('timer pauses, resumes, extends and expires', () => {
   assert.equal(timer.remaining(state, 101_000), 65_000);
   assert.equal(timer.settle(state, 165_999).status, 'running');
   assert.equal(timer.settle(state, 166_000).status, 'done');
+});
+
+test('stopwatch and timer report their state only while in use', () => {
+  let watch = stopwatch.initialStopwatch();
+  assert.equal(activity.stopwatchActivity(watch, 0), null);
+  watch = stopwatch.start(watch, 1000);
+  assert.deepEqual(activity.stopwatchActivity(watch, 13_900), { status: 'running', time: '00:12' });
+  watch = stopwatch.pause(watch, 14_000);
+  let countdown = timer.createTimer(300_000);
+  assert.equal(activity.timerActivity(countdown, 0), null);
+  assert.equal(activity.timerNotice(countdown, 0, String), null);
+  countdown = timer.start(countdown, 0);
+  const activities = {
+    stopwatch: activity.stopwatchActivity(watch, 60_000),
+    timer: activity.timerActivity(countdown, 500),
+  };
+  assert.equal(activity.windowTitle(activities, 'Date'), '⏱ 00:13 ⏸ · ⏳ 05:00 · Date · ClockJS');
+  assert.equal(activity.windowTitle({ stopwatch: null, timer: null }, 'Date'), 'Date · ClockJS');
+  assert.equal(activity.timerNotice(countdown, 500, String).body, 'Termina alle 300000');
+  assert.equal(activity.timerNotice(timer.pause(countdown, 60_000), 0, String).body, '04:00 rimanenti');
+  assert.equal(activity.timerNotice(timer.settle(countdown, 300_000), 0, String), null);
 });
 
 test('corrupted persisted data falls back to safe values', () => {

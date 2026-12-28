@@ -76,7 +76,7 @@ main {
 }
 .nav-indicator {
   justify-content: center;
-  width: min(64px, 100%);
+  width: min(64px, 100% - 4px);
   padding: 4px 0;
   border-radius: 16px;
   transition: background 0.2s;
@@ -84,6 +84,25 @@ main {
 .nav-item:hover .nav-indicator { background: var(--surface-high); }
 .nav-item[aria-current] { color: var(--on-surface); }
 .nav-item[aria-current] .nav-indicator { background: var(--primary-container); color: var(--on-primary-container); }
+/* Stopwatch or timer in use: the label becomes the time and the icon stands out. */
+.nav-item[data-activity] .nav-label { color: var(--primary); white-space: nowrap; }
+.nav-item[data-activity] .nav-indicator { position: relative; background: var(--primary); color: var(--on-primary); }
+.nav-item[data-activity="running"] .nav-indicator::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 14px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.nav-item[data-activity="paused"] .nav-indicator { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
+.nav-item[data-activity="paused"][aria-current] .nav-indicator { background: var(--primary-container); }
+.nav-item[data-activity="done"] .nav-label { color: var(--error); }
+.nav-item[data-activity="done"] .nav-indicator { background: var(--error); color: var(--surface); }
+@keyframes pulse { 50% { opacity: 0.2; } }
 
 @media (min-width: 720px) {
   .app { grid-template: "nav bar" auto "nav main" 1fr / 96px minmax(0, 1fr); }
@@ -483,10 +502,23 @@ label.row { flex-wrap: nowrap; cursor: pointer; }
 .exit-fullscreen { display: none; position: fixed; z-index: 2; top: 8px; right: 8px; }
 :fullscreen .app { grid-template: "main" 1fr / minmax(0, 1fr); }
 :fullscreen .app-bar, :fullscreen .nav { display: none; }
+/* Stopwatch and timer in use stay in a corner, except on their own section. */
+:fullscreen .nav:has([data-activity]:not([aria-current])) {
+  display: flex;
+  flex-direction: row;
+  position: fixed;
+  inset: 8px auto auto 8px;
+  height: auto;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-m);
+}
+:fullscreen .nav-item:not([data-activity]), :fullscreen .nav-item[aria-current] { display: none; }
+:fullscreen .nav-item { flex: none; min-width: 72px; }
 :fullscreen main { display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); padding: 64px 24px 24px; }
 :fullscreen main:has(> .view-fit) { grid-template-rows: minmax(0, auto); }
 :fullscreen .exit-fullscreen { display: inline-flex; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

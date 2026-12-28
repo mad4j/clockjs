@@ -19,7 +19,7 @@ const SECTIONS = [
     title: 'Timer',
     switches: [
       ['sound', 'Suono', 'Segnale acustico allo scadere'],
-      ['notifications', 'Notifiche', 'Avvisa quando l’app è in secondo piano'],
+      ['notifications', 'Notifiche', 'Scadenza del timer e, su Android, stato in corso nella barra di sistema'],
     ],
   },
 ];

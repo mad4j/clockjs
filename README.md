@@ -7,6 +7,7 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 - **Ora nel mondo** con ricerca dei fusi orari
 - **Cronometro** con giri (migliore e peggiore evidenziati)
 - **Timer** con durate rapide, avviso sonoro e notifiche
+- Cronometro e timer in uso sempre in vista: icona evidenziata e tempo nella barra di navigazione, tempo nel titolo della finestra, badge sull'icona dell'app installata (dove supportato) e, su Android con le notifiche attive, notifica silenziosa quando l'app è in secondo piano
 - **Countdown** a date specifiche (giorni rimanenti o passati, oppure alla prossima ricorrenza annuale, con i giorni passati dall'anniversario), con descrizione e una data in evidenza; le voci si possono modificare e, quelle non in evidenza, riordinare
 - Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
 - Installabile e utilizzabile offline
@@ -36,7 +37,7 @@ index.html, manifest.webmanifest, sw.js   shell e PWA
 css/            token di design e componenti
 fonts/          font del display a segmenti
 js/core/        logica pura (testata) e persistenza
-js/services/    timer, audio, notifiche, wake lock, installazione
+js/services/    cronometro, timer, audio, notifiche, stato di sistema, wake lock, installazione
 js/views/       una vista per sezione
 js/ui/          helper DOM, icone, snackbar
 tests/          test con node:test

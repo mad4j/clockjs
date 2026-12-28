@@ -1,11 +1,10 @@
 import * as stopwatch from '../core/stopwatch.js';
-import { read, write } from '../core/storage.js';
 import { formatDuration } from '../core/time.js';
 import {
   byRef, element, setButton, setSegments, template,
 } from '../ui/dom.js';
 
-export function createStopwatchView() {
+export function createStopwatchView({ stopwatchService }) {
   const root = template(`
     <section class="view view-center">
       <div class="card hero">
@@ -24,11 +23,11 @@ export function createStopwatchView() {
       </div>
     </section>`);
   const refs = byRef(root);
-  let state = stopwatch.restoreStopwatch(read('stopwatch'));
   let frame;
 
   function renderTime() {
-    setSegments(refs.readout, formatDuration(stopwatch.elapsed(state, Date.now()), { centis: true }));
+    const ms = stopwatch.elapsed(stopwatchService.get(), Date.now());
+    setSegments(refs.readout, formatDuration(ms, { centis: true }));
   }
 
   function timeCell(ms) {
@@ -38,6 +37,7 @@ export function createStopwatchView() {
   }
 
   function renderLaps() {
+    const state = stopwatchService.get();
     refs.lapsCard.hidden = state.laps.length === 0;
     refs.laps.replaceChildren(...stopwatch.lapDetails(state).reverse().map((lap) => {
       const row = element('tr', lap.best ? 'best' : lap.worst ? 'worst' : '');
@@ -49,6 +49,7 @@ export function createStopwatchView() {
   }
 
   function renderControls() {
+    const state = stopwatchService.get();
     const label = state.running ? 'Pausa' : state.accumulated ? 'Riprendi' : 'Avvia';
     setButton(refs.toggle, state.running ? 'pause' : 'play', label);
     refs.lap.disabled = !state.running;
@@ -58,34 +59,28 @@ export function createStopwatchView() {
   function animate() {
     cancelAnimationFrame(frame);
     renderTime();
-    if (state.running) frame = requestAnimationFrame(animate);
+    if (stopwatchService.get().running) frame = requestAnimationFrame(animate);
   }
 
-  function commit(next) {
-    state = next;
-    write('stopwatch', state);
+  function render() {
     renderControls();
     renderLaps();
     animate();
   }
 
-  const toggle = () => commit((state.running ? stopwatch.pause : stopwatch.start)(state, Date.now()));
-  const lap = () => commit(stopwatch.lap(state, Date.now()));
-  const reset = () => commit(stopwatch.initialStopwatch());
+  const { toggle, lap, reset } = stopwatchService;
 
   refs.toggle.addEventListener('click', toggle);
   refs.lap.addEventListener('click', lap);
   refs.reset.addEventListener('click', reset);
+  // The state only changes through this view's controls, so it is visible when this runs.
+  stopwatchService.subscribe(render);
 
   return {
     title: 'Cronometro',
     root,
     shortcuts: { ' ': toggle, l: lap, r: reset },
-    show() {
-      renderControls();
-      renderLaps();
-      animate();
-    },
+    show: render,
     hide: () => cancelAnimationFrame(frame),
     refresh: () => {},
   };

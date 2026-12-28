@@ -1,9 +1,12 @@
 import { createSettings } from './core/settings.js';
 import { stopAlarm, unlockAudio } from './services/alarm.js';
 import { setupPwa } from './services/pwa.js';
+import { createStopwatchService } from './services/stopwatchService.js';
+import { bindSystemStatus } from './services/systemStatus.js';
 import { createTimerService } from './services/timerService.js';
 import { bindWakeLock } from './services/wakeLock.js';
 import { bindTheme } from './theme.js';
+import { bindActivity } from './ui/activity.js';
 import { byRef, element, hydrateIcons } from './ui/dom.js';
 import { showSnackbar } from './ui/snackbar.js';
 import { bindSwipe } from './ui/swipe.js';
@@ -38,7 +41,8 @@ alarmDialog.addEventListener('close', () => {
   if (timerService.get().status === 'done') timerService.reset();
 });
 
-const context = { settings, timerService };
+const stopwatchService = createStopwatchService();
+const context = { settings, stopwatchService, timerService };
 const views = {
   clock: createClockView(context),
   world: createWorldView(context),
@@ -53,11 +57,18 @@ const links = ROUTES.map(({ id, label, icon }) => {
   link.href = `#${id}`;
   const indicator = element('span', 'nav-indicator');
   indicator.dataset.icon = icon;
-  link.append(indicator, element('span', '', label));
+  link.append(indicator, element('span', 'nav-label', label));
   return link;
 });
 refs.nav.append(...links);
 hydrateIcons(document.body);
+
+const activity = bindActivity({
+  links: Object.fromEntries(ROUTES.map(({ id }, i) => [id, links[i]])),
+  stopwatchService,
+  timerService,
+});
+bindSystemStatus(context);
 
 let current;
 function navigate() {
@@ -67,7 +78,7 @@ function navigate() {
   current = views[id];
   refs.outlet.replaceChildren(current.root);
   refs.title.textContent = current.title;
-  document.title = `${current.title} · ClockJS`;
+  activity.setViewTitle(current.title);
   links.forEach((link) => {
     if (link.hash === `#${id}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -119,5 +130,9 @@ bindTheme(settings);
 bindWakeLock(settings);
 settings.subscribe(() => current?.refresh());
 window.addEventListener('hashchange', navigate);
+// Sent by the service worker when a status notification is tapped.
+navigator.serviceWorker?.addEventListener('message', ({ data }) => {
+  if (data?.route) location.hash = data.route;
+});
 navigate();
 setupPwa(refs.install);

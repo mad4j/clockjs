@@ -1,5 +1,5 @@
 // Bump VERSION whenever a precached file changes, so installed apps receive the update.
-const VERSION = 'v21';
+const VERSION = 'v22';
 const PREFIX = 'clockjs-';
 const CACHE = PREFIX + VERSION;
 
@@ -14,6 +14,7 @@ const ASSETS = [
   'js/main.js',
   'js/theme.js',
   'js/theme-boot.js',
+  'js/core/activity.js',
   'js/core/appInfo.js',
   'js/core/dates.js',
   'js/core/settings.js',
@@ -25,8 +26,12 @@ const ASSETS = [
   'js/services/alarm.js',
   'js/services/notifications.js',
   'js/services/pwa.js',
+  'js/services/stopwatchService.js',
+  'js/services/systemStatus.js',
+  'js/services/ticker.js',
   'js/services/timerService.js',
   'js/services/wakeLock.js',
+  'js/ui/activity.js',
   'js/ui/dom.js',
   'js/ui/icons.js',
   'js/ui/snackbar.js',
@@ -82,9 +87,14 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const route = event.notification.data?.route;
   event.waitUntil((async () => {
     const [client] = await self.clients.matchAll({ type: 'window' });
-    if (client) await client.focus();
-    else await self.clients.openWindow('./#timer');
+    if (client) {
+      await client.focus();
+      if (route) client.postMessage({ route });
+    } else {
+      await self.clients.openWindow(`./#${route ?? 'timer'}`);
+    }
   })());
 });
