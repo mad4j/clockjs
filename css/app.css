@@ -197,14 +197,14 @@ main {
 /* Seven-segment font, see fonts/DSEG-LICENSE.txt */
 @font-face {
   font-family: "DSEG7";
-  src: url("../fonts/DSEG7Classic-Regular.woff2") format("woff2");
+  src: url("../fonts/DSEG7Classic-Bold.woff2") format("woff2");
   font-display: block;
 }
+.digital, .segments, .duration input { font-family: "DSEG7", var(--font); }
 .digital {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  font-family: "DSEG7", var(--font);
   font-size: 25cqi;
   line-height: 1.2;
   white-space: nowrap;
@@ -212,17 +212,27 @@ main {
 .digital.with-period { font-size: 22cqi; }
 .digital.with-seconds { font-size: 17cqi; }
 .digital.with-seconds.with-period { font-size: 15.5cqi; }
-/* Square dots sized and centred like the font's segments. */
-.digital .colon { display: inline-block; position: relative; width: 0.2em; height: 1em; margin: 0 0.04em; }
-.digital .colon::before, .digital .colon::after {
+/* Square separators sized and centred like the font's segments; their text is kept but not painted. */
+.colon, .comma {
+  display: inline-block;
+  position: relative;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  -webkit-text-fill-color: transparent;
+}
+.colon { width: 0.2em; margin: 0 0.04em; }
+.comma { width: 0.124em; margin: 0 0.06em; }
+.colon::before, .colon::after, .comma::after {
   content: "";
   position: absolute;
-  left: 0.04em;
-  width: 0.12em;
-  border-top: 0.12em solid;
+  width: 0.124em;
+  border-top: 0.124em solid;
 }
-.digital .colon::before { top: 0.213em; }
-.digital .colon::after { bottom: 0.213em; }
+.colon::before, .colon::after { left: 0.038em; }
+.colon::before { top: 0.219em; }
+.colon::after { bottom: 0.219em; }
+.comma::after { left: 0; bottom: 0; }
 .period { margin-left: 0.3em; font-family: var(--font); font-size: 0.22em; font-weight: 500; color: var(--on-surface-variant); }
 .period:empty { display: none; }
 .date { font-size: clamp(1.05rem, 3cqi, 1.6rem); color: var(--on-surface-variant); }
@@ -243,7 +253,8 @@ main {
 .zone { display: flex; align-items: center; gap: 12px; padding: 16px 8px 16px 20px; }
 .zone-info { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .zone-info strong { overflow: hidden; text-overflow: ellipsis; font-size: 1.125rem; font-weight: 500; }
-.zone-time { font-size: clamp(1.75rem, 7vw, 2.75rem); font-weight: 300; white-space: nowrap; }
+.zone-time { font-size: clamp(1.5rem, 6vw, 2.25rem); white-space: nowrap; }
+.zone-time .period { font-size: 0.45em; }
 
 .dialog {
   width: min(440px, calc(100vw - 32px));
@@ -268,11 +279,12 @@ main {
 .option:focus-visible { outline-offset: -3px; }
 
 /* Stopwatch */
-.readout { font-size: clamp(2.5rem, 15cqi, 7.5rem); font-weight: 300; line-height: 1; white-space: nowrap; }
+.readout { font-size: clamp(1.5rem, 13cqi, 7rem); line-height: 1.2; white-space: nowrap; }
 .laps { padding: 8px 20px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 12px 4px; text-align: right; }
 th:first-child, td:first-child { text-align: left; }
+td.segments { font-size: 0.875rem; white-space: nowrap; }
 th { color: var(--on-surface-variant); font-size: 0.75rem; font-weight: 500; }
 tbody tr { border-top: 1px solid var(--outline-variant); }
 .best { color: var(--success); }
@@ -290,19 +302,21 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
   background: var(--surface-high);
   color: var(--on-surface);
   font-size: clamp(2.25rem, 11cqi, 4.5rem);
+  line-height: 1;
   text-align: center;
   appearance: textfield;
 }
 .duration input::-webkit-inner-spin-button { appearance: none; }
 .duration input:focus { outline: 0; border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
-.duration .colon { color: var(--primary); padding: 10px 0.04em 0; font-size: clamp(2.25rem, 11cqi, 4.5rem); line-height: 1.3; }
+/* 14px = input border + padding, so the dots line up with the digits. */
+.duration .colon { margin-top: 14px; font-family: "DSEG7", var(--font); font-size: clamp(2.25rem, 11cqi, 4.5rem); }
 .ring { position: relative; width: min(100%, max(240px, 45vh), 380px); aspect-ratio: 1; container-type: inline-size; }
 .ring svg { width: 100%; height: 100%; }
 .ring circle { fill: none; stroke-width: 8; }
 .ring-track { stroke: var(--surface-high); }
 .ring-value { stroke: var(--primary); stroke-linecap: round; }
 .ring-label { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; }
-.ring-time { font-size: 18cqi; font-weight: 300; }
+.ring-time { font-size: 14cqi; white-space: nowrap; }
 .ring.done .ring-label, .ring.done .supporting { color: var(--error); }
 .ring.done .ring-value { stroke: transparent; }
 

@@ -1,7 +1,9 @@
 import {
   cityName, clockText, describeDay, describeDifference, zoneDifference, zonedParts,
 } from '../core/time.js';
-import { byRef, element, hydrateIcons, setText, template } from '../ui/dom.js';
+import {
+  byRef, element, hydrateIcons, setSegments, setText, template,
+} from '../ui/dom.js';
 import { showSnackbar } from '../ui/snackbar.js';
 
 const normalize = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -38,6 +40,9 @@ export function createWorldView({ settings }) {
       const meta = element('span', 'supporting');
       info.append(element('strong', '', cityName(zone)), meta);
       const time = element('span', 'zone-time');
+      const digits = element('span', 'segments');
+      const period = element('span', 'period');
+      time.append(digits, period);
       const remove = element('button', 'icon-btn');
       remove.type = 'button';
       remove.dataset.icon = 'close';
@@ -47,7 +52,7 @@ export function createWorldView({ settings }) {
       actions.append(remove);
       hydrateIcons(actions);
       item.append(info, time, actions);
-      return { zone, item, meta, time };
+      return { zone, item, meta, digits, period };
     });
     refs.list.replaceChildren(...rows.map((row) => row.item));
     refs.empty.hidden = rows.length > 0;
@@ -70,9 +75,10 @@ export function createWorldView({ settings }) {
     buildList();
     const now = new Date();
     const { hour12 } = settings.get();
-    for (const { zone, meta, time } of rows) {
+    for (const { zone, meta, digits, period } of rows) {
       const text = clockText(zonedParts(now, zone), { hour12 });
-      setText(time, `${text.hours}:${text.minutes} ${text.period}`.trim());
+      setSegments(digits, `${text.hours}:${text.minutes}`);
+      setText(period, text.period);
       setText(meta, `${describeDay(now, zone)} · ${describeDifference(zoneDifference(now, zone))}`);
     }
   }

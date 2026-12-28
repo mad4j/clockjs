@@ -1,6 +1,8 @@
 import { remaining } from '../core/timer.js';
 import { formatDuration, pad, splitDuration } from '../core/time.js';
-import { byRef, element, setButton, setText, template } from '../ui/dom.js';
+import {
+  byRef, element, setButton, setSegments, setText, template,
+} from '../ui/dom.js';
 
 const PRESETS = [1, 3, 5, 10, 15, 25, 45, 60];
 
@@ -22,7 +24,7 @@ export function createTimerView({ timerService }) {
             <circle class="ring-value" data-ref="progress" cx="100" cy="100" r="92" pathLength="100" transform="rotate(-90 100 100)" />
           </svg>
           <div class="ring-label">
-            <span class="ring-time" data-ref="readout" role="timer"></span>
+            <span class="ring-time segments" data-ref="readout" role="timer"></span>
             <span class="supporting" data-ref="status"></span>
           </div>
         </div>
@@ -68,7 +70,7 @@ export function createTimerView({ timerService }) {
     refs.ring.hidden = idle;
     refs.extend.disabled = !active;
     refs.reset.disabled = idle;
-    setText(refs.readout, formatDuration(left, { roundUp: true }));
+    setSegments(refs.readout, formatDuration(left, { roundUp: true }));
     setText(refs.status, { paused: 'In pausa', done: 'Tempo scaduto' }[state.status] ?? '');
     refs.progress.setAttribute('stroke-dasharray', `${state.total ? (left / state.total) * 100 : 0} 100`);
     refs.ring.classList.toggle('done', state.status === 'done');

@@ -1,13 +1,15 @@
 import * as stopwatch from '../core/stopwatch.js';
 import { read, write } from '../core/storage.js';
 import { formatDuration } from '../core/time.js';
-import { byRef, element, setButton, setText, template } from '../ui/dom.js';
+import {
+  byRef, element, setButton, setSegments, template,
+} from '../ui/dom.js';
 
 export function createStopwatchView() {
   const root = template(`
     <section class="view view-center">
       <div class="card hero">
-        <p class="readout" data-ref="readout" role="timer"></p>
+        <p class="readout segments" data-ref="readout" role="timer"></p>
         <div class="controls">
           <button type="button" class="btn btn-tonal" data-ref="reset"><span data-icon="reset"></span>Azzera</button>
           <button type="button" class="btn btn-filled btn-large" data-ref="toggle"></button>
@@ -26,7 +28,13 @@ export function createStopwatchView() {
   let frame;
 
   function renderTime() {
-    setText(refs.readout, formatDuration(stopwatch.elapsed(state, Date.now()), { centis: true }));
+    setSegments(refs.readout, formatDuration(stopwatch.elapsed(state, Date.now()), { centis: true }));
+  }
+
+  function timeCell(ms) {
+    const cell = element('td', 'segments');
+    setSegments(cell, formatDuration(ms, { centis: true }));
+    return cell;
   }
 
   function renderLaps() {
@@ -35,11 +43,7 @@ export function createStopwatchView() {
       const row = element('tr', lap.best ? 'best' : lap.worst ? 'worst' : '');
       const number = element('td', '', String(lap.number));
       if (lap.best || lap.worst) number.append(element('span', 'badge', lap.best ? 'Migliore' : 'Peggiore'));
-      row.append(
-        number,
-        element('td', '', formatDuration(lap.duration, { centis: true })),
-        element('td', '', formatDuration(lap.total, { centis: true })),
-      );
+      row.append(number, timeCell(lap.duration), timeCell(lap.total));
       return row;
     }));
   }

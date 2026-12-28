@@ -1,5 +1,5 @@
 // Bump VERSION whenever a precached file changes, so installed apps receive the update.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const PREFIX = 'clockjs-';
 const CACHE = PREFIX + VERSION;
 
@@ -9,7 +9,7 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/tokens.css',
   'css/app.css',
-  'fonts/DSEG7Classic-Regular.woff2',
+  'fonts/DSEG7Classic-Bold.woff2',
   'fonts/DSEG-LICENSE.txt',
   'js/main.js',
   'js/theme.js',

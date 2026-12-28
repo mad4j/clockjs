@@ -40,7 +40,7 @@ tests/          test con node:test
 
 ## Crediti
 
-L'orologio digitale usa il font a 7 segmenti [DSEG](https://github.com/keshikan/DSEG) di keshikan, licenza SIL OFL 1.1 (`fonts/DSEG-LICENSE.txt`).
+Le cifre dei tempi (orologio digitale, ora nel mondo, cronometro, timer) usano il font a 7 segmenti [DSEG](https://github.com/keshikan/DSEG) di keshikan, licenza SIL OFL 1.1 (`fonts/DSEG-LICENSE.txt`).
 
 ## Limiti
 

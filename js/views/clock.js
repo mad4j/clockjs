@@ -26,8 +26,8 @@ export function createClockView({ settings }) {
       </div>
       <div class="card hero">
         <div class="digital" data-ref="digital" role="timer">
-          <span data-ref="hours"></span><span class="colon"></span><span data-ref="minutes"></span>
-          <span data-ref="secondsGroup"><span class="colon"></span><span data-ref="seconds"></span></span>
+          <span data-ref="hours"></span><span class="colon">:</span><span data-ref="minutes"></span>
+          <span data-ref="secondsGroup"><span class="colon">:</span><span data-ref="seconds"></span></span>
           <span class="period" data-ref="period"></span>
         </div>
         <svg class="analog" data-ref="analog" viewBox="0 0 200 200" role="img">

@@ -24,6 +24,15 @@ export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
+/** Like setText, but wraps ':' and ',' so CSS can draw them as square segments. */
+export function setSegments(el, text) {
+  if (el.textContent === text) return;
+  const classes = { ':': 'colon', ',': 'comma' };
+  el.replaceChildren(...text.split(/([:,])/).map((part) => (
+    classes[part] ? element('span', classes[part], part) : part
+  )));
+}
+
 /** Fills a button with an icon and a label, only when the label changes. */
 export function setButton(button, iconName, label) {
   if (button.textContent === label) return;
