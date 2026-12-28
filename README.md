@@ -7,7 +7,7 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 - **Ora nel mondo** con ricerca dei fusi orari
 - **Cronometro** con giri (migliore e peggiore evidenziati)
 - **Timer** con durate rapide, avviso sonoro e notifiche
-- **Countdown** a date specifiche (giorni rimanenti o passati), con descrizione e una data in evidenza
+- **Countdown** a date specifiche (giorni rimanenti o passati, oppure alla prossima ricorrenza annuale), con descrizione e una data in evidenza
 - Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
 - Installabile e utilizzabile offline
 

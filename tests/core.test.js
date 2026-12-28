@@ -87,6 +87,17 @@ test('countdown keeps one main date and rejects invalid entries', () => {
   assert.deepEqual(dates.restoreDates({ items: 'x', mainId: 'a' }), dates.initialDates());
 });
 
+test('yearly dates count to their next occurrence', () => {
+  const next = (date, today) => dates.targetDate({ date, yearly: true }, today);
+  assert.equal(next('1990-12-28', '2026-12-28'), '2026-12-28');
+  assert.equal(next('1990-12-27', '2026-12-28'), '2027-12-27');
+  assert.equal(next('2030-03-12', '2026-12-28'), '2027-03-12');
+  assert.equal(next('2024-02-29', '2027-01-01'), '2027-02-28');
+  assert.equal(next('2024-02-29', '2027-03-01'), '2028-02-29');
+  const items = [{ date: '2027-06-01' }, { date: '2000-01-01', yearly: true }];
+  assert.equal(dates.sortByProximity(items, '2026-12-28')[0], items[1]);
+});
+
 test('service worker precaches every shipped file', () => {
   const root = new URL('../', import.meta.url);
   const sw = readFileSync(new URL('sw.js', root), 'utf8');

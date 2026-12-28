@@ -8,6 +8,16 @@ import { showSnackbar } from '../ui/snackbar.js';
 
 const longDate = (date) => formatDate(new Date(date), 'UTC');
 
+function countdown(item, today) {
+  const target = dates.targetDate(item, today);
+  const days = dates.daysBetween(today, target);
+  return {
+    count: String(Math.abs(days)),
+    unit: dates.describeDays(days, item),
+    when: `${item.yearly ? 'Ogni anno · ' : ''}${longDate(target)}`,
+  };
+}
+
 export function createDatesView() {
   const root = template(`
     <section class="view">
@@ -29,6 +39,9 @@ export function createDatesView() {
           </label>
           <label class="field">Data
             <input type="date" name="date" min="1000-01-01" max="9999-12-31" required>
+          </label>
+          <label class="row">Si ripete ogni anno
+            <input type="checkbox" class="switch" role="switch" name="yearly">
           </label>
           <div class="dialog-actions">
             <button type="button" class="btn btn-text" data-ref="cancel">Annulla</button>
@@ -73,12 +86,12 @@ export function createDatesView() {
   }
 
   function row(item, today) {
-    const days = dates.daysBetween(today, item.date);
+    const { count, unit, when } = countdown(item, today);
     const info = element('div', 'zone-info');
     info.append(
       element('strong', '', item.label),
-      element('span', 'supporting', longDate(item.date)),
-      element('span', 'supporting', dates.describeDays(days)),
+      element('span', 'supporting', when),
+      element('span', 'supporting', unit),
     );
     const actions = element('div', 'row-actions');
     actions.append(
@@ -87,7 +100,7 @@ export function createDatesView() {
     );
     hydrateIcons(actions);
     const li = element('li', 'card zone');
-    li.append(info, element('span', 'zone-time segments', String(Math.abs(days))), actions);
+    li.append(info, element('span', 'zone-time segments', count), actions);
     return li;
   }
 
@@ -103,11 +116,11 @@ export function createDatesView() {
     refs.hero.hidden = !highlighted;
     refs.empty.hidden = Boolean(highlighted);
     if (highlighted) {
-      const days = dates.daysBetween(today, highlighted.date);
+      const { count, unit, when } = countdown(highlighted, today);
       setText(refs.label, highlighted.label);
-      setText(refs.days, String(Math.abs(days)));
-      setText(refs.unit, dates.describeDays(days));
-      setText(refs.when, longDate(highlighted.date));
+      setText(refs.days, count);
+      setText(refs.unit, unit);
+      setText(refs.when, when);
     }
     const others = state.items.filter((item) => item !== highlighted);
     refs.list.replaceChildren(...dates.sortByProximity(others, today).map((item) => row(item, today)));
@@ -121,9 +134,11 @@ export function createDatesView() {
   refs.cancel.addEventListener('click', () => refs.dialog.close());
   refs.form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const { label, date } = Object.fromEntries(new FormData(refs.form));
+    const { label, date, yearly } = Object.fromEntries(new FormData(refs.form));
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    commit(dates.addDate(state, { id, label, date }));
+    commit(dates.addDate(state, {
+      id, label, date, yearly: Boolean(yearly),
+    }));
     refs.dialog.close();
   });
 
