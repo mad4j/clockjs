@@ -27,6 +27,7 @@ npm test    # test della logica (richiede Node.js 20+)
 Per la pubblicazione basta un qualsiasi hosting statico HTTPS, ad esempio GitHub Pages.
 
 A ogni modifica dei file pubblicati, incrementare `VERSION` in `sw.js`; i nuovi file vanno aggiunti ad `ASSETS`.
+Il pannello Informazioni nelle Opzioni legge `js/core/appInfo.js`: aggiornare `build` (uguale al numero di `VERSION`), `date` e, se cambia, `version` (uguale a `package.json`).
 
 ## Struttura
 

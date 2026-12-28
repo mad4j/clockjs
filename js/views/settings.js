@@ -1,3 +1,4 @@
+import { APP_INFO } from '../core/appInfo.js';
 import { ACCENTS } from '../core/settings.js';
 import { notificationsSupported, requestNotifications } from '../services/notifications.js';
 import { wakeLockSupported } from '../services/wakeLock.js';
@@ -100,6 +101,21 @@ export function createSettingsView({ settings }) {
     element('p', 'supporting', '1–6 cambia sezione · F schermo intero · Spazio avvia/pausa · L giro · R azzera'),
   );
   root.append(about);
+
+  const info = element('div', 'card group');
+  info.append(element('h2', '', 'Informazioni'));
+  const buildDate = new Date(APP_INFO.date).toLocaleDateString('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
+  for (const [label, value] of [
+    ['Versione', APP_INFO.version],
+    ['Build', String(APP_INFO.build)],
+    ['Data', buildDate],
+    ['Autore', APP_INFO.author],
+  ]) {
+    const row = element('div', 'row');
+    row.append(element('span', '', label), element('span', 'supporting', value));
+    info.append(row);
+  }
+  root.append(info);
 
   function render() {
     const current = settings.get();

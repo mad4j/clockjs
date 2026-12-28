@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { APP_INFO } from '../js/core/appInfo.js';
 import * as dates from '../js/core/dates.js';
 import { DEFAULTS, sanitize } from '../js/core/settings.js';
 import * as stopwatch from '../js/core/stopwatch.js';
@@ -131,6 +132,12 @@ test('only quick, mostly horizontal drags count as swipes', () => {
   assert.equal(swipe(40, 0), 0);
   assert.equal(swipe(100, 80), 0);
   assert.equal(swipe(-100, 0, 900), 0);
+});
+
+test('app info matches the package version and the service worker build', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  assert.equal(APP_INFO.version, JSON.parse(read('package.json')).version);
+  assert.equal(`v${APP_INFO.build}`, read('sw.js').match(/const VERSION = '([^']+)'/)[1]);
 });
 
 test('service worker precaches every shipped file', () => {
