@@ -45,7 +45,7 @@ button:disabled { cursor: default; opacity: 0.38; }
   min-height: 64px;
   padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
 }
-.app-bar h1 { flex: 1; font-size: 1.375rem; font-weight: 400; }
+.app-bar h1 { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.375rem; font-weight: 400; }
 
 main {
   grid-area: main;
@@ -168,6 +168,16 @@ main {
 
 .icon-btn { width: 48px; height: 48px; padding: 0; border-radius: 50%; color: var(--on-surface-variant); }
 .icon-btn:hover { background: var(--surface-high); }
+.icon-btn[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container); }
+
+/* Narrow phones: keep every app bar action on screen. */
+@media (max-width: 420px) {
+  .app-bar { gap: 0; }
+  .app-bar h1 { font-size: 1.25rem; }
+  .app-bar .icon-btn { width: 40px; height: 40px; }
+  /* Icon only; the label stays available to screen readers. */
+  .app-bar .btn { width: 40px; padding: 0; gap: 0; font-size: 0; }
+}
 
 .fab {
   position: fixed;

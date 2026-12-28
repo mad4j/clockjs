@@ -9,7 +9,7 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 - **Timer** con durate rapide, avviso sonoro e notifiche
 - Cronometro e timer in uso sempre in vista: icona evidenziata e tempo nella barra di navigazione, tempo nel titolo della finestra, badge sull'icona dell'app installata (dove supportato) e, su Android con le notifiche attive, notifica silenziosa quando l'app è in secondo piano
 - **Countdown** a date specifiche (giorni rimanenti o passati, oppure alla prossima ricorrenza annuale, con i giorni passati dall'anniversario), con descrizione e una data in evidenza; le voci si possono modificare e, quelle non in evidenza, riordinare
-- Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
+- Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso (anche dall'icona a lampadina in alto a destra)
 - Installabile e utilizzabile offline
 
 Sugli schermi touch uno swipe verso sinistra o destra passa alla sezione successiva o precedente.

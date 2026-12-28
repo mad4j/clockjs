@@ -4,7 +4,7 @@ import { setupPwa } from './services/pwa.js';
 import { createStopwatchService } from './services/stopwatchService.js';
 import { bindSystemStatus } from './services/systemStatus.js';
 import { createTimerService } from './services/timerService.js';
-import { bindWakeLock } from './services/wakeLock.js';
+import { bindWakeLock, wakeLockSupported } from './services/wakeLock.js';
 import { bindTheme } from './theme.js';
 import { bindActivity } from './ui/activity.js';
 import { byRef, element, hydrateIcons } from './ui/dom.js';
@@ -100,6 +100,12 @@ refs.fullscreen.hidden = !document.fullscreenEnabled;
 refs.fullscreen.addEventListener('click', toggleFullscreen);
 refs.exitFullscreen.addEventListener('click', toggleFullscreen);
 refs.themeToggle.addEventListener('click', () => settings.set({ theme: isDark() ? 'light' : 'dark' }));
+
+const showKeepAwake = () => refs.keepAwake.setAttribute('aria-pressed', String(settings.get().keepAwake));
+refs.keepAwake.hidden = !wakeLockSupported();
+refs.keepAwake.addEventListener('click', () => settings.set({ keepAwake: !settings.get().keepAwake }));
+settings.subscribe(showKeepAwake);
+showKeepAwake();
 
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
