@@ -22,6 +22,8 @@ export function createTimerView({ timerService }) {
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <circle class="ring-track" cx="100" cy="100" r="92" />
             <circle class="ring-value" data-ref="progress" cx="100" cy="100" r="92" pathLength="100" transform="rotate(-90 100 100)" />
+            <circle class="ring-ticks" cx="100" cy="100" r="92" pathLength="60" transform="rotate(-90 100 100)" />
+            <circle class="ring-ticks ring-ticks-major" cx="100" cy="100" r="92" pathLength="12" transform="rotate(-90 100 100)" />
           </svg>
           <div class="ring-label">
             <span class="ring-time segments" data-ref="readout" role="timer"></span>
