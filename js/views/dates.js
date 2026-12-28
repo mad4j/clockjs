@@ -15,7 +15,7 @@ function countdown(item, today) {
   return {
     count: dates.formatDays(days),
     unit: dates.describeDays(days),
-    when: `${item.yearly ? 'Ogni anno · ' : ''}${longDate(target)}`,
+    when: longDate(target),
     elapsed: elapsed ? dates.formatDays(elapsed) : '',
     elapsedUnit: elapsed ? dates.describeDays(-elapsed) : '',
     anniversary: elapsed ? `Anniversario ${item.date.split('-').reverse().join('/')}` : '',
