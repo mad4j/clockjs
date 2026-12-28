@@ -8,6 +8,7 @@ import {
   CITIES, cityCatalogue, cityName, cityZone,
 } from '../js/core/cities.js';
 import * as dates from '../js/core/dates.js';
+import { anchor, visit } from '../js/core/router.js';
 import { DEFAULTS, isTimeZone, sanitize } from '../js/core/settings.js';
 import * as stopwatch from '../js/core/stopwatch.js';
 import { swipeStep } from '../js/core/swipe.js';
@@ -189,6 +190,32 @@ test('only quick, mostly horizontal drags count as swipes', () => {
   assert.equal(swipe(40, 0), 0);
   assert.equal(swipe(100, 80), 0);
   assert.equal(swipe(-100, 0, 900), 0);
+});
+
+test('back returns to the clock and then leaves the app', () => {
+  const stack = [{ state: null, url: './' }];
+  let index = 0;
+  const history = {
+    get state() { return stack[index].state; },
+    back() { index -= 1; },
+    pushState(state, _, url) {
+      stack.splice(index + 1, Infinity, { state, url });
+      index += 1;
+    },
+    replaceState(state, _, url) { stack[index] = { state, url }; },
+  };
+  const urls = () => stack.slice(0, index + 1).map((entry) => entry.url);
+  visit(history, 'clock', 'world');
+  visit(history, 'world', 'timer');
+  assert.deepEqual(urls(), ['./', '#timer']);
+  visit(history, 'timer', 'clock');
+  assert.deepEqual(urls(), ['./']);
+
+  // Opened directly on a section.
+  stack.splice(0, Infinity, { state: null, url: '#timer' });
+  anchor(history, 'timer');
+  anchor(history, 'timer');
+  assert.deepEqual(urls(), ['#clock', '#timer']);
 });
 
 test('app info matches the package version and the service worker build', () => {

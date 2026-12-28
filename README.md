@@ -14,6 +14,8 @@ Progressive Web App in stile Material 3, senza dipendenze né build.
 
 Sugli schermi touch uno swipe verso sinistra o destra passa alla sezione successiva o precedente.
 
+Il tasto indietro (di sistema o del browser) riporta all'orologio e, da lì, esce dall'applicazione.
+
 Scorciatoie: `1`–`6` sezioni, `F` schermo intero, `Spazio` avvia/pausa, `L` giro, `R` azzera.
 
 ## Uso

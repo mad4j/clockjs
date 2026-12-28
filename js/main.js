@@ -1,3 +1,4 @@
+import { anchor, isAnchored, visit } from './core/router.js';
 import { createSettings } from './core/settings.js';
 import { stopAlarm, unlockAudio } from './services/alarm.js';
 import { setupPwa } from './services/pwa.js';
@@ -58,6 +59,12 @@ const links = ROUTES.map(({ id, label, icon }) => {
   const indicator = element('span', 'nav-indicator');
   indicator.dataset.icon = icon;
   link.append(indicator, element('span', 'nav-label', label));
+  link.addEventListener('click', (event) => {
+    // Modified clicks keep their browser meaning (e.g. open in a new tab).
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    goTo(id);
+  });
   return link;
 });
 refs.nav.append(...links);
@@ -70,9 +77,11 @@ const activity = bindActivity({
 });
 bindSystemStatus(context);
 
+const routeId = () => ROUTES.find((route) => `#${route.id}` === location.hash)?.id ?? 'clock';
+
 let current;
 function navigate() {
-  const id = ROUTES.find((route) => `#${route.id}` === location.hash)?.id ?? 'clock';
+  const id = routeId();
   if (current === views[id]) return;
   current?.hide();
   current = views[id];
@@ -84,6 +93,28 @@ function navigate() {
     else link.removeAttribute('aria-current');
   });
   current.show();
+}
+
+function goTo(id) {
+  visit(history, routeId(), id);
+  // Going back is asynchronous: in that case 'hashchange' renders the clock.
+  navigate();
+}
+
+// Section of a browser-added entry, to be visited again once that entry is left.
+let pending;
+function onHashChange() {
+  const id = routeId();
+  if (pending) {
+    const next = pending;
+    pending = undefined;
+    goTo(next);
+  } else if (!isAnchored(history, id)) {
+    pending = id;
+    history.back();
+    return;
+  }
+  navigate();
 }
 
 function toggleFullscreen() {
@@ -115,7 +146,7 @@ document.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   const route = ROUTES[Number(key) - 1];
   let action = current.shortcuts?.[key];
-  if (route) action = () => { location.hash = route.id; };
+  if (route) action = () => goTo(route.id);
   else if (key === 'f') action = toggleFullscreen;
   if (!action) return;
   event.preventDefault();
@@ -124,7 +155,7 @@ document.addEventListener('keydown', (event) => {
 
 bindSwipe(refs.outlet, (step) => {
   const route = ROUTES[ROUTES.findIndex(({ id }) => views[id] === current) + step];
-  if (route) location.hash = route.id;
+  if (route) goTo(route.id);
 });
 
 // A running timer restored after reload needs one gesture before it can play sound.
@@ -135,10 +166,11 @@ document.addEventListener('pointerdown', () => {
 bindTheme(settings);
 bindWakeLock(settings);
 settings.subscribe(() => current?.refresh());
-window.addEventListener('hashchange', navigate);
+window.addEventListener('hashchange', onHashChange);
 // Sent by the service worker when a status notification is tapped.
 navigator.serviceWorker?.addEventListener('message', ({ data }) => {
-  if (data?.route) location.hash = data.route;
+  if (data?.route) goTo(data.route);
 });
+anchor(history, routeId());
 navigate();
 setupPwa(refs.install);
