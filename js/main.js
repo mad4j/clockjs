@@ -63,6 +63,7 @@ function navigate() {
   current = views[id];
   refs.outlet.replaceChildren(current.root);
   refs.title.textContent = current.title;
+  refs.title.classList.toggle('title-hidden', id === 'clock');
   document.title = `${current.title} · ClockJS`;
   links.forEach((link) => {
     if (link.hash === `#${id}`) link.setAttribute('aria-current', 'page');
