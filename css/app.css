@@ -206,13 +206,15 @@ main {
   display: flex;
   justify-content: center;
   align-items: baseline;
-  font-size: 25cqi;
+  /* Sized by the card width, capped by the window height. */
+  --digit-size: 25cqi;
+  font-size: min(var(--digit-size), 24dvh);
   line-height: 1.2;
   white-space: nowrap;
 }
-.digital.with-period { font-size: 22cqi; }
-.digital.with-seconds { font-size: 17cqi; }
-.digital.with-seconds.with-period { font-size: 15.5cqi; }
+.digital.with-period { --digit-size: 22cqi; }
+.digital.with-seconds { --digit-size: 17cqi; }
+.digital.with-seconds.with-period { --digit-size: 15.5cqi; }
 /* Square separators sized and centred like the font's segments; their text is kept but not painted. */
 .colon, .comma {
   display: inline-block;
@@ -239,7 +241,7 @@ main {
 .date { font-size: clamp(1.05rem, 3cqi, 1.6rem); color: var(--on-surface-variant); }
 .date::first-letter { text-transform: uppercase; }
 
-.analog { width: min(100%, max(220px, 48vh), 440px); aspect-ratio: 1; }
+.analog { width: min(100%, max(220px, 48vh), 440px); min-height: 0; aspect-ratio: 1; }
 .face { fill: var(--surface-container); }
 .tick { stroke: var(--outline); stroke-width: 1; }
 .tick-major { stroke: var(--on-surface); stroke-width: 2.5; }
@@ -248,6 +250,36 @@ main {
 .hand-minute { stroke: var(--on-surface); stroke-width: 4; }
 .hand-second { stroke: var(--primary); stroke-width: 1.75; }
 .pin { fill: var(--primary); }
+
+/* The clock fits the window without scrolling: the dial shrinks to the height left. */
+.app:has(.view-clock) { height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr); }
+main:has(> .view-clock) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+.view-clock { min-height: 0; gap: clamp(8px, 2vh, 16px); }
+.view-clock .segmented { flex: none; }
+.view-clock .hero {
+  min-height: 0;
+  gap: clamp(4px, 2vh, 20px);
+  padding-block: min(clamp(24px, 5vw, 56px), 4vh);
+}
+@media (min-width: 720px) { main:has(> .view-clock) { padding-bottom: 16px; } }
+
+/* Short windows, such as phones in landscape: tighter chrome. */
+@media (max-height: 480px) {
+  .app-bar { min-height: 48px; }
+  .nav { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
+  main:has(> .view-clock) { padding-block: 4px calc(68px + env(safe-area-inset-bottom)); }
+  .view-clock .segmented button { min-height: 32px; }
+  .view-clock .chip { min-height: 24px; }
+}
+@media (min-width: 720px) and (max-height: 480px) {
+  .nav { gap: 4px; overflow-y: auto; }
+  main:has(> .view-clock) { padding-bottom: 8px; }
+}
 
 /* World clock */
 .zone-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -434,6 +466,7 @@ label.row { flex-wrap: nowrap; cursor: pointer; }
 :fullscreen .app { grid-template: "main" 1fr / minmax(0, 1fr); }
 :fullscreen .app-bar, :fullscreen .nav { display: none; }
 :fullscreen main { display: grid; align-content: center; grid-template-columns: minmax(0, 1fr); padding: 64px 24px 24px; }
+:fullscreen main:has(> .view-clock) { grid-template-rows: minmax(0, auto); }
 :fullscreen .exit-fullscreen { display: inline-flex; }
 
 @media (prefers-reduced-motion: reduce) {
