@@ -1,5 +1,5 @@
 // Immutable list of labelled calendar dates ('YYYY-MM-DD'); `mainId` is the highlighted one.
-// A `yearly` date recurs on the same month and day; its year is not significant.
+// A `yearly` date recurs on the same month and day; its year only matters for the days elapsed.
 
 export const initialDates = () => ({ items: [], mainId: null });
 
@@ -60,6 +60,14 @@ export function sortByProximity(items, today) {
     const y = daysBetween(today, targetDate(b, today));
     return (x < 0) - (y < 0) || Math.abs(x) - Math.abs(y);
   });
+}
+
+/** Days elapsed since the original day of a yearly date; empty if it has not passed yet. */
+export function describeElapsed({ date, yearly }, today) {
+  const days = daysBetween(date, today);
+  if (!yearly || days <= 0) return '';
+  const since = date.split('-').reverse().join('/');
+  return `Anniversario ${since} · ${days} ${days === 1 ? 'giorno passato' : 'giorni passati'}`;
 }
 
 export function describeDays(days, { yearly = false } = {}) {

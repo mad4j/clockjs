@@ -324,10 +324,15 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
 .ring.done .ring-value { stroke: transparent; }
 
 /* Countdown */
-.date-hero { gap: 8px; }
-.date-label { max-width: 100%; overflow-wrap: anywhere; font-size: 1.5rem; font-weight: 500; }
+.date-hero { position: relative; gap: 8px; }
+.date-remove { position: absolute; top: 8px; right: 8px; }
+/* Side padding keeps long labels clear of the remove button. */
+.date-label { max-width: 100%; padding: 0 40px; overflow-wrap: anywhere; font-size: 1.5rem; font-weight: 500; }
+.elapsed { font-size: 0.75rem; }
 .date-days { font-size: clamp(3.5rem, 22cqi, 9rem); line-height: 1.2; }
 .row-actions { display: flex; }
+/* Narrow phones: stack the row buttons to leave room for the text. */
+@media (max-width: 479px) { .row-actions { flex-direction: column; } }
 .dialog-form { display: flex; flex-direction: column; gap: 16px; }
 .field { display: grid; gap: 6px; color: var(--on-surface-variant); font-size: 0.875rem; }
 .field input {

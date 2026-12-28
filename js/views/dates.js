@@ -15,6 +15,7 @@ function countdown(item, today) {
     count: String(Math.abs(days)),
     unit: dates.describeDays(days, item),
     when: `${item.yearly ? 'Ogni anno · ' : ''}${longDate(target)}`,
+    elapsed: dates.describeElapsed(item, today),
   };
 }
 
@@ -22,11 +23,12 @@ export function createDatesView() {
   const root = template(`
     <section class="view">
       <div class="card hero date-hero" data-ref="hero">
+        <button type="button" class="icon-btn date-remove" data-ref="removeMain" title="Rimuovi"><span data-icon="close"></span></button>
         <h2 class="date-label" data-ref="label"></h2>
         <p class="date-days segments" data-ref="days"></p>
         <p data-ref="unit"></p>
         <p class="date" data-ref="when"></p>
-        <button type="button" class="btn btn-tonal" data-ref="removeMain"><span data-icon="close"></span>Rimuovi</button>
+        <p class="supporting" data-ref="elapsed"></p>
       </div>
       <ul class="zone-list" data-ref="list"></ul>
       <p class="empty" data-ref="empty">Nessuna data. Aggiungine una per contare i giorni.</p>
@@ -86,13 +88,16 @@ export function createDatesView() {
   }
 
   function row(item, today) {
-    const { count, unit, when } = countdown(item, today);
+    const {
+      count, unit, when, elapsed,
+    } = countdown(item, today);
     const info = element('div', 'zone-info');
     info.append(
       element('strong', '', item.label),
       element('span', 'supporting', when),
       element('span', 'supporting', unit),
     );
+    if (elapsed) info.append(element('small', 'supporting elapsed', elapsed));
     const actions = element('div', 'row-actions');
     actions.append(
       iconButton('star', `Metti in evidenza ${item.label}`, () => commit(dates.setMain(state, item.id))),
@@ -116,11 +121,16 @@ export function createDatesView() {
     refs.hero.hidden = !highlighted;
     refs.empty.hidden = Boolean(highlighted);
     if (highlighted) {
-      const { count, unit, when } = countdown(highlighted, today);
+      const {
+        count, unit, when, elapsed,
+      } = countdown(highlighted, today);
       setText(refs.label, highlighted.label);
       setText(refs.days, count);
       setText(refs.unit, unit);
       setText(refs.when, when);
+      setText(refs.elapsed, elapsed);
+      refs.elapsed.hidden = !elapsed;
+      refs.removeMain.setAttribute('aria-label', `Rimuovi ${highlighted.label}`);
     }
     const others = state.items.filter((item) => item !== highlighted);
     refs.list.replaceChildren(...dates.sortByProximity(others, today).map((item) => row(item, today)));
