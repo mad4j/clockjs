@@ -77,6 +77,6 @@ export const formatDays = (days) => daysFormat.format(Math.abs(days));
 export function describeDays(days) {
   if (days === 0) return 'È oggi';
   const one = Math.abs(days) === 1;
-  if (days > 0) return one ? 'giorno rimanente' : 'giorni rimanenti';
-  return one ? 'giorno trascorso' : 'giorni trascorsi';
+  if (days > 0) return one ? 'rimanente' : 'rimanenti';
+  return one ? 'trascorso' : 'trascorsi';
 }

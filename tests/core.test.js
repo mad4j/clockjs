@@ -75,7 +75,7 @@ test('countdown counts calendar days and lists upcoming dates first', () => {
   );
   assert.deepEqual(
     [2, 1, 0, -1, -2].map(dates.describeDays),
-    ['giorni rimanenti', 'giorno rimanente', 'È oggi', 'giorno trascorso', 'giorni trascorsi'],
+    ['rimanenti', 'rimanente', 'È oggi', 'trascorso', 'trascorsi'],
   );
 });
 
