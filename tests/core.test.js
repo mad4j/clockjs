@@ -90,6 +90,24 @@ test('countdown keeps one main date and rejects invalid entries', () => {
   assert.deepEqual(dates.restoreDates({ items: 'x', mainId: 'a' }), dates.initialDates());
 });
 
+test('countdown dates can be edited and arranged by hand', () => {
+  const today = '2026-12-28';
+  let state = dates.initialDates();
+  for (const [id, date] of [['main', '2027-01-01'], ['late', '2027-09-01'], ['soon', '2027-02-01']]) {
+    state = dates.addDate(state, { id, label: id, date });
+  }
+  const order = (value) => dates.listDates(value, today).map((item) => item.id);
+  assert.deepEqual(order(state), ['soon', 'late']);
+  assert.equal(dates.moveDate(state, 'soon', -1, today), state);
+  const moved = dates.moveDate(state, 'late', -1, today);
+  assert.deepEqual(order(moved), ['late', 'soon']);
+  const edited = dates.updateDate(moved, { id: 'late', label: ' Gita ', date: '2028-01-01' });
+  assert.deepEqual(order(edited), ['late', 'soon']);
+  assert.deepEqual(dates.restoreDates(edited), edited);
+  assert.equal(dates.listDates(edited, today)[0].label, 'Gita');
+  assert.equal(dates.updateDate(edited, { id: 'late', label: '', date: '2028-01-01' }), edited);
+});
+
 test('yearly dates count to their next occurrence', () => {
   const next = (date, today) => dates.targetDate({ date, yearly: true }, today);
   assert.equal(next('1990-12-28', '2026-12-28'), '2026-12-28');

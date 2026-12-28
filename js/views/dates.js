@@ -33,8 +33,9 @@ function countBlock(className, digitsClass, text, unit) {
 
 export function createDatesView() {
   const root = template(`
-    <section class="view">
+    <section class="view date-view">
       <div class="card hero date-hero" data-ref="hero">
+        <button type="button" class="icon-btn date-edit" data-ref="editMain" title="Modifica"><span data-icon="edit"></span></button>
         <button type="button" class="icon-btn date-remove" data-ref="removeMain" title="Rimuovi"><span data-icon="close"></span></button>
         <h2 class="date-label" data-ref="label"></h2>
         <p class="date-counts">
@@ -48,7 +49,7 @@ export function createDatesView() {
       <p class="empty" data-ref="empty">Nessuna data. Aggiungine una per contare i giorni.</p>
       <button type="button" class="fab" data-ref="add"><span data-icon="add"></span>Aggiungi data</button>
       <dialog class="dialog" data-ref="dialog" aria-labelledby="date-dialog-title">
-        <h2 id="date-dialog-title">Aggiungi data</h2>
+        <h2 id="date-dialog-title" data-ref="dialogTitle"></h2>
         <form class="dialog-form" data-ref="form">
           <label class="field">Descrizione
             <input type="text" name="label" maxlength="60" pattern=".*\\S.*" required autocomplete="off">
@@ -61,7 +62,7 @@ export function createDatesView() {
           </label>
           <div class="dialog-actions">
             <button type="button" class="btn btn-text" data-ref="cancel">Annulla</button>
-            <button class="btn btn-filled">Aggiungi</button>
+            <button class="btn btn-filled" data-ref="submit"></button>
           </div>
         </form>
       </dialog>
@@ -70,11 +71,27 @@ export function createDatesView() {
   let state = dates.restoreDates(read('dates'));
   let renderedKey;
   let interval;
+  let editingId;
 
   function commit(next) {
     state = next;
     write('dates', state);
     render();
+  }
+
+  /** Opens the dialog to add a date, or to change `item` when given. */
+  function openDialog(item) {
+    editingId = item?.id;
+    refs.form.reset();
+    if (item) {
+      const { label, date, yearly } = refs.form.elements;
+      label.value = item.label;
+      date.value = item.date;
+      yearly.checked = item.yearly;
+    }
+    setText(refs.dialogTitle, item ? 'Modifica data' : 'Aggiungi data');
+    setText(refs.submit, item ? 'Salva' : 'Aggiungi');
+    refs.dialog.showModal();
   }
 
   function remove(item) {
@@ -86,7 +103,7 @@ export function createDatesView() {
       onAction: () => {
         const items = [...state.items];
         items.splice(index, 0, item);
-        commit(dates.restoreDates({ items, mainId: wasMain ? item.id : state.mainId }));
+        commit(dates.restoreDates({ ...state, items, mainId: wasMain ? item.id : state.mainId }));
       },
     });
   }
@@ -101,7 +118,25 @@ export function createDatesView() {
     return button;
   }
 
-  function row(item, today) {
+  function moveButton(item, step, today, disabled) {
+    const up = step < 0;
+    const button = iconButton(
+      up ? 'arrowUp' : 'arrowDown',
+      `Sposta ${up ? 'su' : 'giù'} ${item.label}`,
+      () => {
+        commit(dates.moveDate(state, item.id, step, today));
+        // The list was rebuilt: keep keyboard focus on the date just moved.
+        const moved = refs.list.querySelector(`[data-id="${CSS.escape(item.id)}"]`);
+        const same = moved.querySelector(`[data-step="${step}"]`);
+        (same.disabled ? moved.querySelector(`[data-step="${-step}"]`) : same).focus();
+      },
+    );
+    button.dataset.step = step;
+    button.disabled = disabled;
+    return button;
+  }
+
+  function row(item, today, index, total) {
     const {
       count, unit, when, elapsed, elapsedUnit, anniversary,
     } = countdown(item, today);
@@ -112,12 +147,20 @@ export function createDatesView() {
     if (elapsed) counts.append(countBlock('date-since', '', elapsed, elapsedUnit));
     counts.append(countBlock('', 'zone-time', count, unit));
     const actions = element('div', 'row-actions');
+    if (total > 1) {
+      actions.append(
+        moveButton(item, -1, today, index === 0),
+        moveButton(item, 1, today, index === total - 1),
+      );
+    }
     actions.append(
+      iconButton('edit', `Modifica ${item.label}`, () => openDialog(item)),
       iconButton('star', `Metti in evidenza ${item.label}`, () => commit(dates.setMain(state, item.id))),
       iconButton('close', `Rimuovi ${item.label}`, () => remove(item)),
     );
     hydrateIcons(actions);
-    const li = element('li', 'card zone');
+    const li = element('li', 'card zone date-row');
+    li.dataset.id = item.id;
     li.append(info, counts, actions);
     return li;
   }
@@ -146,25 +189,27 @@ export function createDatesView() {
       setText(refs.anniversary, anniversary);
       refs.since.hidden = !elapsed;
       refs.anniversary.hidden = !anniversary;
+      refs.editMain.setAttribute('aria-label', `Modifica ${highlighted.label}`);
       refs.removeMain.setAttribute('aria-label', `Rimuovi ${highlighted.label}`);
     }
-    const others = state.items.filter((item) => item !== highlighted);
-    refs.list.replaceChildren(...dates.sortByProximity(others, today).map((item) => row(item, today)));
+    const others = dates.listDates(state, today);
+    refs.list.replaceChildren(...others.map((item, index) => row(item, today, index, others.length)));
   }
 
+  refs.editMain.addEventListener('click', () => openDialog(main()));
   refs.removeMain.addEventListener('click', () => remove(main()));
-  refs.add.addEventListener('click', () => {
-    refs.form.reset();
-    refs.dialog.showModal();
-  });
+  refs.add.addEventListener('click', () => openDialog());
   refs.cancel.addEventListener('click', () => refs.dialog.close());
   refs.form.addEventListener('submit', (event) => {
     event.preventDefault();
     const { label, date, yearly } = Object.fromEntries(new FormData(refs.form));
-    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    commit(dates.addDate(state, {
-      id, label, date, yearly: Boolean(yearly),
-    }));
+    const fields = { label, date, yearly: Boolean(yearly) };
+    if (editingId) {
+      commit(dates.updateDate(state, { ...fields, id: editingId }));
+    } else {
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      commit(dates.addDate(state, { ...fields, id }));
+    }
     refs.dialog.close();
   });
 

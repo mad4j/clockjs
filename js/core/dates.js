@@ -1,5 +1,6 @@
 // Immutable list of labelled calendar dates ('YYYY-MM-DD'); `mainId` is the highlighted one.
 // A `yearly` date recurs on the same month and day; its year only matters for the days elapsed.
+// `manual` is set once the user arranges the list by hand.
 
 import { LOCALE } from './time.js';
 
@@ -16,27 +17,59 @@ const isItem = (item) => typeof item?.id === 'string'
   && typeof item.label === 'string' && item.label.trim() !== ''
   && isDate(item.date);
 
-const withMain = (items, mainId) => ({
+const withMain = (items, mainId, manual) => ({
   items,
   mainId: items.some((item) => item.id === mainId) ? mainId : items[0]?.id ?? null,
+  ...(manual && { manual: true }),
+});
+
+const toItem = ({
+  id, label, date, yearly = false,
+}) => ({
+  id, label: label.trim(), date, yearly,
 });
 
 /** The first date added becomes the main one. Invalid entries are ignored. */
-export function addDate(state, {
-  id, label, date, yearly = false,
-}) {
-  const item = {
-    id, label: label.trim(), date, yearly,
-  };
-  return isItem(item) ? withMain([...state.items, item], state.mainId) : state;
+export function addDate(state, fields) {
+  const item = toItem(fields);
+  return isItem(item) ? withMain([...state.items, item], state.mainId, state.manual) : state;
 }
 
-export const removeDate = (state, id) => withMain(state.items.filter((item) => item.id !== id), state.mainId);
+/** Replaces the date with the same id, in place. Invalid changes are ignored. */
+export function updateDate(state, fields) {
+  const item = toItem(fields);
+  if (!isItem(item)) return state;
+  return { ...state, items: state.items.map((old) => (old.id === item.id ? item : old)) };
+}
 
-export const setMain = (state, id) => withMain(state.items, id);
+export const removeDate = (state, id) => withMain(
+  state.items.filter((item) => item.id !== id),
+  state.mainId,
+  state.manual,
+);
+
+export const setMain = (state, id) => withMain(state.items, id, state.manual);
 
 export function restoreDates(raw) {
-  return withMain(Array.isArray(raw?.items) ? raw.items.filter(isItem) : [], raw?.mainId);
+  const items = Array.isArray(raw?.items) ? raw.items.filter(isItem) : [];
+  return withMain(items, raw?.mainId, raw?.manual === true);
+}
+
+/** The dates other than the main one: by proximity until arranged by hand. */
+export function listDates(state, today) {
+  const others = state.items.filter((item) => item.id !== state.mainId);
+  return state.manual ? others : sortByProximity(others, today);
+}
+
+/** Moves a listed date one place up (-1) or down (1), starting from the order shown. */
+export function moveDate(state, id, step, today) {
+  const list = listDates(state, today);
+  const from = list.findIndex((item) => item.id === id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= list.length) return state;
+  [list[from], list[to]] = [list[to], list[from]];
+  const main = state.items.filter((item) => item.id === state.mainId);
+  return withMain([...main, ...list], state.mainId, true);
 }
 
 /** Calendar days from `today` to `date`: negative when `date` is in the past. */
