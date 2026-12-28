@@ -382,8 +382,8 @@ tbody tr { border-top: 1px solid var(--outline-variant); }
 .ring-track { stroke: var(--surface-high); }
 .ring-value { stroke: var(--primary); stroke-linecap: round; }
 /* Notches cut into the bar; the offset is half a dash, to centre each one on its mark. */
-.ring-ticks { stroke: var(--surface-card); stroke-dasharray: 0.15 0.85; stroke-dashoffset: 0.075; }
-.ring-ticks-major { stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0.035; }
+.ring-ticks { stroke: var(--surface-card); stroke-opacity: 0.5; stroke-dasharray: 0.06 0.94; stroke-dashoffset: 0.03; }
+.ring-ticks-major { stroke-dasharray: 0.024 0.976; stroke-dashoffset: 0.012; }
 /* Equal outer rows keep the digits centred whether or not the status text below is shown. */
 .ring-label { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; gap: 4px; }
 .ring-time { grid-row: 2; font-size: 14cqmin; white-space: nowrap; }
