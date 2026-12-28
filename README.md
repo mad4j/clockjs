@@ -1,8 +1,47 @@
 # clockjs
-Minimalist clock application
+Progressive Web App in stile Material 3, senza dipendenze né build.
 
-Applicazione HTML minimale che visualizza l'ora di sistema con layout professionale.
+## Funzioni
+
+- **Orologio** digitale o analogico, formato 12/24 ore, secondi e data opzionali
+- **Ora nel mondo** con ricerca dei fusi orari
+- **Cronometro** con giri (migliore e peggiore evidenziati)
+- **Timer** con durate rapide, avviso sonoro e notifiche
+- Tema chiaro, scuro o di sistema, sei colori, schermo intero, schermo sempre acceso
+- Installabile e utilizzabile offline
+
+Scorciatoie: `1`–`5` sezioni, `F` schermo intero, `Spazio` avvia/pausa, `L` giro, `R` azzera.
 
 ## Uso
 
-Apri `/home/runner/work/clockjs/clockjs/index.html` in un browser.
+I moduli ES e il service worker richiedono HTTP (`localhost`) o HTTPS: l'apertura diretta del file non è supportata.
+
+```sh
+npm start   # http://localhost:8080 (richiede Python 3)
+npm test    # test della logica (richiede Node.js 20+)
+```
+
+Per la pubblicazione basta un qualsiasi hosting statico HTTPS, ad esempio GitHub Pages.
+
+A ogni modifica dei file pubblicati, incrementare `VERSION` in `sw.js`; i nuovi file vanno aggiunti ad `ASSETS`.
+
+## Struttura
+
+```
+index.html, manifest.webmanifest, sw.js   shell e PWA
+css/            token di design e componenti
+fonts/          font del display a segmenti
+js/core/        logica pura (testata) e persistenza
+js/services/    timer, audio, notifiche, wake lock, installazione
+js/views/       una vista per sezione
+js/ui/          helper DOM, icone, snackbar
+tests/          test con node:test
+```
+
+## Crediti
+
+L'orologio digitale usa il font a 7 segmenti [DSEG](https://github.com/keshikan/DSEG) di keshikan, licenza SIL OFL 1.1 (`fonts/DSEG-LICENSE.txt`).
+
+## Limiti
+
+Il timer avvisa solo finché l'app è aperta (anche in secondo piano); il sistema operativo può sospenderla.

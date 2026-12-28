@@ -2,68 +2,39 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="description" content="Orologio, fusi orari, cronometro e timer, utilizzabile anche offline.">
+  <meta name="theme-color" content="#f7f7fc">
   <title>ClockJS</title>
-  <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 4vh 3vw;
-      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
-      background: linear-gradient(135deg, #f8fafc, #e8f1f8);
-    }
-    .clock {
-      display: grid;
-      place-items: center;
-      container-type: inline-size;
-      width: min(94vw, 1200px);
-      min-height: clamp(16rem, 68vh, 680px);
-      padding: clamp(1.5rem, 6vw, 5rem);
-      border: 1px solid #dbe5ed;
-      border-radius: 24px;
-      background: #fff;
-      color: #1e293b;
-      box-shadow: 0 18px 50px rgba(51,65,85,.12);
-      text-align: center;
-    }
-    #time {
-      margin: 0;
-      font-size: clamp(2.5rem, 19cqi, 15rem);
-      font-weight: 600;
-      letter-spacing: .04em;
-      font-variant-numeric: tabular-nums;
-    }
-    .separator { font-size: .62em; }
-  </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme-boot.js"></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="clock" aria-live="polite">
-    <p id="time">--:--:--</p>
-  </main>
-  <script>
-    const time = document.getElementById("time");
-    const update = () => {
-      const formattedTime = new Date().toLocaleTimeString("it-IT", { hour12: false });
-      const fragments = [];
-      formattedTime.split(":").forEach((part, index) => {
-        if (index > 0) {
-          const separator = document.createElement("span");
-          separator.className = "separator";
-          separator.setAttribute("aria-hidden", "true");
-          separator.textContent = ":";
-          fragments.push(separator);
-        }
-        fragments.push(document.createTextNode(part));
-      });
-      time.replaceChildren(...fragments);
-      time.setAttribute("aria-label", formattedTime);
-    };
-    update();
-    setInterval(update, 100);
-  </script>
+  <noscript><p class="empty">ClockJS richiede JavaScript.</p></noscript>
+  <div class="app">
+    <header class="app-bar">
+      <h1 data-ref="title">ClockJS</h1>
+      <button type="button" class="btn btn-tonal" data-ref="install" hidden><span data-icon="install"></span>Installa</button>
+      <button type="button" class="icon-btn" data-ref="themeToggle" aria-label="Cambia tema chiaro o scuro" title="Cambia tema"><span data-icon="contrast"></span></button>
+      <button type="button" class="icon-btn" data-ref="fullscreen" aria-label="Schermo intero" title="Schermo intero (F)"><span data-icon="fullscreen"></span></button>
+    </header>
+    <nav class="nav" data-ref="nav" aria-label="Sezioni"></nav>
+    <main data-ref="outlet"></main>
+    <button type="button" class="icon-btn exit-fullscreen" data-ref="exitFullscreen" aria-label="Esci da schermo intero"><span data-icon="exitFullscreen"></span></button>
+  </div>
+  <dialog class="dialog" id="alarm-dialog" aria-labelledby="alarm-title">
+    <h2 id="alarm-title">Tempo scaduto</h2>
+    <p>Il timer è terminato.</p>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn btn-filled" autofocus>Ferma</button>
+    </form>
+  </dialog>
+  <div id="snackbar" role="status"></div>
 </body>
 </html>

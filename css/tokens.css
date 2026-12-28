@@ -1,0 +1,31 @@
+/* Material 3 colour roles, derived from a single accent hue. */
+:root {
+  --hue: 270;
+  color-scheme: light dark;
+
+  --primary: light-dark(oklch(48% 0.15 var(--hue)), oklch(82% 0.1 var(--hue)));
+  --on-primary: light-dark(oklch(99% 0.005 var(--hue)), oklch(26% 0.1 var(--hue)));
+  --primary-container: light-dark(oklch(91% 0.05 var(--hue)), oklch(40% 0.1 var(--hue)));
+  --on-primary-container: light-dark(oklch(25% 0.1 var(--hue)), oklch(93% 0.04 var(--hue)));
+  --inverse-primary: light-dark(oklch(82% 0.1 var(--hue)), oklch(42% 0.15 var(--hue)));
+  --surface: light-dark(oklch(97.8% 0.008 var(--hue)), oklch(17% 0.012 var(--hue)));
+  --surface-container: light-dark(oklch(95% 0.015 var(--hue)), oklch(21% 0.018 var(--hue)));
+  --surface-card: light-dark(oklch(100% 0 0), oklch(23% 0.018 var(--hue)));
+  --surface-high: light-dark(oklch(92% 0.02 var(--hue)), oklch(29% 0.022 var(--hue)));
+  --on-surface: light-dark(oklch(22% 0.015 var(--hue)), oklch(92% 0.008 var(--hue)));
+  --on-surface-variant: light-dark(oklch(45% 0.025 var(--hue)), oklch(80% 0.02 var(--hue)));
+  --outline: light-dark(oklch(62% 0.025 var(--hue)), oklch(62% 0.025 var(--hue)));
+  --outline-variant: light-dark(oklch(88% 0.018 var(--hue)), oklch(34% 0.02 var(--hue)));
+  --success: light-dark(oklch(48% 0.13 150), oklch(80% 0.14 150));
+  --error: light-dark(oklch(50% 0.19 27), oklch(78% 0.13 27));
+
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.14), 0 1px 3px 1px rgb(0 0 0 / 0.07);
+  --elevation-3: 0 4px 8px 3px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.2);
+  --radius-s: 8px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+  --font: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
